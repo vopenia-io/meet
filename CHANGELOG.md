@@ -280,6 +280,7 @@ and this project adheres to
 - ✨(backend) audit recordings, transcripts and summaries
 - ✨(backend) audit transit code issuance and exchange
 - ✨(frontend) subscribe only to the tracks played in large rooms
+- ✨(frontend) stop announcing arrivals in large rooms
 
 ### Changed
 

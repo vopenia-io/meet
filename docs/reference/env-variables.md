@@ -316,6 +316,7 @@ The app title is set at build time, see [Build-time theming](../self-hosting/con
 | `FRONTEND_IS_SILENT_LOGIN_ENABLED`{#FRONTEND_IS_SILENT_LOGIN_ENABLED} | No | `True` | Enable silent OIDC authentication. Requires your provider to support `prompt=none`. |
 | `FRONTEND_EXTERNAL_HOME_URL`{#FRONTEND_EXTERNAL_HOME_URL} | No | -- | Custom URL for the home button |
 | `FRONTEND_DOCUMENTATION_URL`{#FRONTEND_DOCUMENTATION_URL} | No | -- | URL for a "Documentation" link/menu item in the UI |
+| `FRONTEND_JOIN_NOTIFICATION_THRESHOLD`{#FRONTEND_JOIN_NOTIFICATION_THRESHOLD} | No | -- | Above this many participants, and while subscriptions are selective, arrivals no longer raise a toast. If it is unset, every arrival does. |
 | `FRONTEND_SELECTIVE_SUBSCRIPTION_THRESHOLD`{#FRONTEND_SELECTIVE_SUBSCRIPTION_THRESHOLD} | No | -- | Above this many participants, clients subscribe only to the cameras they show, the screen shares and the open microphones. If it is unset, every client subscribes to every track. |
 | `FRONTEND_TECHNICAL_DOCUMENTATION_URL`{#FRONTEND_TECHNICAL_DOCUMENTATION_URL} | No | -- | Page giving the network requirements, for a participant's IT department. The connection test links to it after a warning, and so does the French government footer. If it is unset, neither shows the link. |
 | `FRONTEND_TRANSCRIPTION_DESTINATION`{#FRONTEND_TRANSCRIPTION_DESTINATION} | No | -- | Label or link shown to users for where transcripts are delivered, such as your LaSuite Docs instance |
