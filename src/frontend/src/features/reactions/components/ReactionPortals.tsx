@@ -35,6 +35,9 @@ export function FloatingReaction({
     () => Math.random() * window.innerWidth * REACTION_SPAWN_WIDTH_RATIO
   )
 
+  // Animated by the compositor, not by React: a state update per frame per
+  // reaction made a burst of applause re-render dozens of components at
+  // every frame.
   useEffect(() => {
     const element = elementRef.current
     if (!element) return
@@ -111,9 +114,28 @@ export function FloatingReaction({
   )
 }
 
-const ReactionPortal = ({ reaction }: { reaction: Reaction }) => {
+const ReactionInstance = ({ reaction }: { reaction: Reaction }) => {
   const [speed] = useState(() => Math.random() * 1.5 + 0.5)
   const [scale] = useState(() => Math.max(Math.random() + 0.5, 1))
+  return (
+    <FloatingReaction
+      emoji={reaction.emoji}
+      speed={speed}
+      scale={scale}
+      name={reaction.participantName}
+      isLocal={reaction.isLocal}
+    />
+  )
+}
+
+export const ReactionPortals = () => {
+  const { reactions } = useSnapshot(reactionsStore)
+  const latestReaction = reactions.at(-1)
+
+  useAnnounceReaction(latestReaction)
+
+  if (reactions.length === 0) return null
+
   return createPortal(
     <div
       className={css({
@@ -125,29 +147,10 @@ const ReactionPortal = ({ reaction }: { reaction: Reaction }) => {
         pointerEvents: 'none',
       })}
     >
-      <FloatingReaction
-        emoji={reaction.emoji}
-        speed={speed}
-        scale={scale}
-        name={reaction.participantName}
-        isLocal={reaction.isLocal}
-      />
+      {reactions.map((instance) => (
+        <ReactionInstance key={instance.id} reaction={instance} />
+      ))}
     </div>,
     document.body
-  )
-}
-
-export const ReactionPortals = () => {
-  const { reactions } = useSnapshot(reactionsStore)
-  const latestReaction = reactions.at(-1)
-
-  useAnnounceReaction(latestReaction)
-
-  return (
-    <>
-      {reactions.map((instance) => (
-        <ReactionPortal key={instance.id} reaction={instance} />
-      ))}
-    </>
   )
 }
