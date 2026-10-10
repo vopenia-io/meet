@@ -54,6 +54,11 @@ const connectOptions = {
   peerConnectionTimeout: 60000, // Default: 15s. Extended for slow TURN/TLS negotiation
 }
 
+// With a selective subscription threshold, SubscriptionManager subscribes
+// instead of the server: everything in a small room, only what is played in a
+// large one. Module-level, like connectOptions, so the reference stays stable.
+const selectiveConnectOptions = { ...connectOptions, autoSubscribe: false }
+
 const handleError = (e: Error) => {
   const failure = getMediaDeviceFailure(e)
   if (failure && failure !== MediaDeviceFailure.Other) return
@@ -321,7 +326,11 @@ export const Conference = ({
               ),
             }
           }
-          connectOptions={connectOptions}
+          connectOptions={
+            apiConfig?.selective_subscription_threshold
+              ? selectiveConnectOptions
+              : connectOptions
+          }
           className={css({
             backgroundColor: 'primaryDark.50 !important',
           })}

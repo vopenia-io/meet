@@ -19,6 +19,7 @@ import { MediaStateObserver } from '../components/MediaStateObserver'
 import { RoomMetadataSynchronizer } from '../components/RoomMetadataSynchronizer'
 import { useNoiseReduction } from '../hooks/useNoiseReduction'
 import { VideoResolutionSubscription } from '../components/VideoResolutionSubscription'
+import { SubscriptionManager } from '../components/SubscriptionManager'
 import { SettingsDialogProvider } from '@/features/settings/components/SettingsDialogProvider'
 import { MuteAlertDialogProvider } from '@/features/rooms/livekit/components/MuteAlertDialogProvider'
 import { IsIdleDisconnectModal } from '../components/IsIdleDisconnectModal'
@@ -127,6 +128,7 @@ export function VideoConference({ ...props }: VideoConferenceProps) {
       <ChatProvider />
       <LobbyProvider />
       <VideoResolutionSubscription />
+      <SubscriptionManager />
       <div
         className="lk-video-conference"
         {...props}
