@@ -176,6 +176,12 @@ The browser login. See [SSO & Authentication](../self-hosting/configuration/sso.
 | `REQUEST_ENTRY_THROTTLE_RATES`{#REQUEST_ENTRY_THROTTLE_RATES} | No | `150/minute` | Rate limit for room entry requests |
 | `CREATION_CALLBACK_THROTTLE_RATES`{#CREATION_CALLBACK_THROTTLE_RATES} | No | `600/minute` | Rate limit for creation callback requests |
 | `ROOM_CREATION_CALLBACK_CACHE_TIMEOUT`{#ROOM_CREATION_CALLBACK_CACHE_TIMEOUT} | No | `600` | Seconds to cache room creation callbacks, 10 minutes by default |
+| `VIEWERS_ENABLED`{#VIEWERS_ENABLED} | No | `False` | Beyond a number of people who can speak, let arrivals join a meeting as viewers |
+| `VIEWERS_DEFAULT_THRESHOLD`{#VIEWERS_DEFAULT_THRESHOLD} | No | `50` | Number of people who can speak in a meeting, unless the meeting sets its own |
+| `VIEWERS_PENDING_SEAT_TIMEOUT`{#VIEWERS_PENDING_SEAT_TIMEOUT} | No | `120` | Seconds a seat is held for a person who got a token but has not joined yet |
+| `VIEWERS_RECONNECT_GRACE_PERIOD`{#VIEWERS_RECONNECT_GRACE_PERIOD} | No | `120` | Seconds a seat is kept for a participant who disconnected |
+| `VIEWERS_RECONCILE_INTERVAL`{#VIEWERS_RECONCILE_INTERVAL} | No | `15` | Minimum seconds between two checks of the seats against the participants of the LiveKit room |
+| `VIEWERS_KEY_PREFIX`{#VIEWERS_KEY_PREFIX} | No | `room_seats` | Seats key prefix |
 
 ### Room purge
 
