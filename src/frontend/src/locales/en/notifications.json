@@ -74,5 +74,9 @@
     "granted": "You are now a speaker. The host's restrictions no longer apply to you.",
     "removed": "You are no longer a speaker."
   },
-  "openMenu": "Open menu"
+  "openMenu": "Open menu",
+  "viewerRoleChanged": {
+    "participant": "You are a participant: turn your microphone on to speak.",
+    "viewer": "You are a viewer again."
+  }
 }

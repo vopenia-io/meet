@@ -16,6 +16,7 @@ import { ToastRecordingRequest } from './ToastRecordingRequest'
 import { ToastAutoMuteLargeRoom } from './ToastAutoMuteLargeRoom'
 import { ToastRoleChanged } from '@/features/notifications/components/ToastRoleChanged'
 import { ToastSpeakerChanged } from './ToastSpeakerChanged'
+import { ToastViewerRoleChanged } from './ToastViewerRoleChanged'
 
 interface ToastRegionProps extends AriaToastRegionProps {
   state: ToastState<ToastData>
@@ -83,6 +84,10 @@ const renderToast = (
 
     case NotificationType.SpeakerChanged:
       return <ToastSpeakerChanged key={toast.key} toast={toast} state={state} />
+    case NotificationType.ViewerRoleChanged:
+      return (
+        <ToastViewerRoleChanged key={toast.key} toast={toast} state={state} />
+      )
 
     default:
       return <Toast key={toast.key} toast={toast} state={state} />

@@ -74,5 +74,9 @@
     "granted": "Du bist jetzt Sprecher. Die Einschränkungen der Moderation gelten für dich nicht mehr.",
     "removed": "Du bist nicht mehr Sprecher."
   },
-  "openMenu": "Menü öffnen"
+  "openMenu": "Menü öffnen",
+  "viewerRoleChanged": {
+    "participant": "Sie sind Teilnehmer: Schalten Sie Ihr Mikrofon ein, um zu sprechen.",
+    "viewer": "Sie sind wieder Zuschauer."
+  }
 }

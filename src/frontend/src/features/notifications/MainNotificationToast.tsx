@@ -211,6 +211,16 @@ export const MainNotificationToast = () => {
       participant: Participant
     ) => {
       if (!participant.isLocal) return
+      if ('viewer' in changedAttributes) {
+        toastQueue.add(
+          {
+            participant,
+            type: NotificationType.ViewerRoleChanged,
+            isViewer: changedAttributes['viewer'] === 'true',
+          },
+          { timeout: NotificationDuration.VIEWER_ROLE_CHANGED }
+        )
+      }
       if ('room_role' in changedAttributes) {
         toastQueue.add(
           {

@@ -74,5 +74,9 @@
     "granted": "Ahora eres ponente. Las restricciones del organizador ya no se te aplican.",
     "removed": "Ya no eres ponente."
   },
-  "openMenu": "Abrir el menú"
+  "openMenu": "Abrir el menú",
+  "viewerRoleChanged": {
+    "participant": "Es participante: active su micrófono para hablar.",
+    "viewer": "Vuelve a ser espectador."
+  }
 }

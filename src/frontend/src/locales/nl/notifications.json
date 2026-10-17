@@ -74,5 +74,9 @@
     "granted": "Je bent nu spreker. De beperkingen van de organisator gelden niet meer voor jou.",
     "removed": "Je bent geen spreker meer."
   },
-  "openMenu": "Menu openen"
+  "openMenu": "Menu openen",
+  "viewerRoleChanged": {
+    "participant": "U bent deelnemer: zet uw microfoon aan om te spreken.",
+    "viewer": "U bent weer toeschouwer."
+  }
 }
