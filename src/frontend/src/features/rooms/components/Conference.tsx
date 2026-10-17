@@ -173,6 +173,9 @@ export const Conference = ({
     retry: false,
   })
 
+  // Viewers cannot publish: never turn their microphone or camera on.
+  const isViewer = createRoomData?.livekit?.role === 'viewer'
+
   const isLobbyRequired =
     !!createRoomData && !createRoomData.livekit && !hasJoined
   const status =
@@ -318,8 +321,9 @@ export const Conference = ({
           serverUrl={serverUrl}
           token={createRoomData?.livekit?.token}
           connect={isConnectionWarmedUp}
-          audio={userConfig.audioEnabled}
+          audio={!isViewer && userConfig.audioEnabled}
           video={
+            !isViewer &&
             userConfig.videoEnabled && {
               processor: BackgroundProcessorFactory.fromProcessorConfig(
                 userConfig.processorConfig

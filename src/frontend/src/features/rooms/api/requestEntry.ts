@@ -1,6 +1,6 @@
 import { fetchApi } from '@/api/fetchApi'
 import type { ApiLiveKit } from '@/features/rooms/api/ApiRoom'
-import { getLobbyParticipantId } from '@/stores/lobby'
+import { getLobbyParticipantId, setLobbyParticipantId } from '@/stores/lobby'
 
 export interface RequestEntryParams {
   roomId: string
@@ -23,16 +23,24 @@ export interface ApiRequestEntry {
   livekit?: ApiLiveKit
 }
 
+
 export const requestEntry = async ({
   roomId,
   username = '',
 }: RequestEntryParams) => {
   const participantId = getLobbyParticipantId(roomId)
-  return fetchApi<ApiRequestEntry>(`/rooms/${roomId}/request-entry/`, {
-    method: 'POST',
-    body: JSON.stringify({
-      username,
-      ...(participantId && { participant_id: participantId }),
-    }),
-  })
+  const response = await fetchApi<ApiRequestEntry>(
+    `/rooms/${roomId}/request-entry/`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        username,
+        ...(participantId && { participant_id: participantId }),
+      }),
+    }
+  )
+  // The signed id the backend gives identifies this tab: sent back, it keeps
+  // the tab's LiveKit identity, and its seat in a room with viewers.
+  if (response.id) setLobbyParticipantId(roomId, response.id)
+  return response
 }

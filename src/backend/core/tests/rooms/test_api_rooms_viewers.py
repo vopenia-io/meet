@@ -208,3 +208,44 @@ def test_api_rooms_viewers_request_entry_forged_id_refused(viewers_enabled):
     )
 
     assert response.status_code == 400
+
+
+def test_api_rooms_viewers_join_gives_no_token(viewers_enabled):
+    """With viewers, joining a public room gives no token: the client asks
+    request-entry, which gives the seat."""
+    room = RoomFactory(access_level=RoomAccessLevel.PUBLIC)
+
+    response = APIClient().post(f"/api/v1.0/rooms/{room.id}/join/", {})
+
+    assert response.status_code == 200
+    assert "livekit" not in response.json()
+
+
+@pytest.mark.parametrize("role", ["administrator", "owner"])
+def test_api_rooms_viewers_join_privileged(viewers_enabled, role):
+    """Owners and administrators join with a participant token, even when the
+    room is full."""
+    user = UserFactory()
+    room = RoomFactory(users=[(user, role)], configuration={"viewers_threshold": 1})
+    SeatService().allocate(room.id, "someone", 1)
+    client = APIClient()
+    client.force_login(user)
+
+    response = client.post(f"/api/v1.0/rooms/{room.id}/join/", {})
+
+    livekit = response.json()["livekit"]
+    assert livekit["role"] == "participant"
+    claims = decode_token(livekit["token"])
+    assert claims["attributes"]["viewer"] == "false"
+    assert claims["video"]["canPublish"] is True
+
+
+def test_api_rooms_viewers_join_disabled(settings):
+    """Without viewers, joining a public room gives a token, as before."""
+    settings.VIEWERS_ENABLED = False
+    room = RoomFactory(access_level=RoomAccessLevel.PUBLIC)
+
+    response = APIClient().post(f"/api/v1.0/rooms/{room.id}/join/", {})
+
+    livekit = response.json()["livekit"]
+    assert "role" not in livekit

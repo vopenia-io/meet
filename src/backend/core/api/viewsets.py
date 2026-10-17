@@ -678,6 +678,16 @@ class RoomViewSet(  # pylint: disable=too-many-public-methods
             room, context={**self.get_serializer_context(), "role": role}
         ).data
 
+        viewer = None
+        if is_viewers_enabled(room):
+            if not room.is_administrator_or_owner(request.user):
+                # Seats are given by request-entry, which the client calls
+                # when this answer has no livekit object: a token given here
+                # would join without a seat.
+                return drf_response.Response(data)
+            # Owners and administrators always join as participants.
+            viewer = False
+
         if LobbyService.can_bypass_lobby(room=room, user=request.user, role=role):
             data["livekit"] = utils.generate_livekit_config(
                 room_id=str(room.id),
@@ -686,6 +696,7 @@ class RoomViewSet(  # pylint: disable=too-many-public-methods
                 configuration=data["configuration"],
                 role=role,
                 encryption_mode=room.encryption_mode,
+                viewer=viewer,
             )
 
         return drf_response.Response(data)
