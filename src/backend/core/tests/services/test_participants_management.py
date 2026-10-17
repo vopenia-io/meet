@@ -2,6 +2,7 @@
 
 # pylint: disable=redefined-outer-name,no-name-in-module
 
+import json
 from unittest import mock
 
 import pytest
@@ -77,3 +78,24 @@ def test_get_participant_livekit_error(mock_livekit_client):
 
     assert error.type is ParticipantsManagementException
     mock_livekit_client.aclose.assert_called_once()
+
+
+def test_update_without_metadata_keeps_participant_metadata(mock_livekit_client):
+    """Updating attributes only must not send any metadata to LiveKit."""
+    ParticipantsManagement().update(
+        room_name="room", identity="identity", attributes={"handRaisedAt": ""}
+    )
+
+    (request,), _ = mock_livekit_client.room.update_participant.call_args
+    assert request.metadata == ""
+    assert request.attributes == {"handRaisedAt": ""}
+
+
+def test_update_with_metadata_sends_it_serialized(mock_livekit_client):
+    """Metadata passed explicitly is sent as JSON."""
+    ParticipantsManagement().update(
+        room_name="room", identity="identity", metadata={"role": "presenter"}
+    )
+
+    (request,), _ = mock_livekit_client.room.update_participant.call_args
+    assert json.loads(request.metadata) == {"role": "presenter"}
