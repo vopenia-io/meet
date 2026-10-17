@@ -7,6 +7,8 @@ import { useRaisedHand } from '@/features/rooms/livekit/hooks/useRaisedHand'
 import { useRegisterKeyboardShortcut } from '@/features/shortcuts/useRegisterKeyboardShortcut'
 import { type ButtonRecipeProps } from '@/primitives/buttonRecipe'
 import { ToggleButtonProps } from '@/primitives/ToggleButton'
+import { useIsViewer } from '@/features/rooms/livekit/hooks/useIsViewer'
+import { openRequestToSpeak } from '@/stores/requestToSpeak'
 
 type Props = Pick<NonNullable<ButtonRecipeProps>, 'variant'> & ToggleButtonProps
 
@@ -22,12 +24,28 @@ export const HandToggle = ({
     participant: room.localParticipant,
   })
 
+  const isViewer = useIsViewer()
+  // A viewer checks their microphone before raising their hand.
+  const asksToSpeak = isViewer && !isHandRaised
+
+  const handleToggle = () => {
+    if (asksToSpeak) {
+      openRequestToSpeak()
+      return
+    }
+    toggleRaisedHand()
+  }
+
   useRegisterKeyboardShortcut({
     id: 'raise-hand',
-    handler: toggleRaisedHand,
+    handler: handleToggle,
   })
 
-  const tooltipLabel = isHandRaised ? 'lower' : 'raise'
+  const tooltipLabel = isHandRaised
+    ? 'lower'
+    : asksToSpeak
+      ? 'requestToSpeak'
+      : 'raise'
 
   return (
     <div
@@ -44,7 +62,7 @@ export const HandToggle = ({
         tooltip={t(tooltipLabel)}
         isSelected={isHandRaised}
         onPress={(e) => {
-          toggleRaisedHand()
+          handleToggle()
           onPress?.(e)
         }}
         data-attr={`controls-hand-${tooltipLabel}`}
