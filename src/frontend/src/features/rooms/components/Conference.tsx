@@ -132,6 +132,14 @@ const getConnectionEndReason = (
         : ConnectionEndReason.Failed
   }
 }
+import { getParticipantIsViewer } from '../utils/getParticipantIsViewer'
+
+// Viewers never speak: only the others make a room noisy.
+const countSpeakers = (room: Room) =>
+  1 +
+  [...room.remoteParticipants.values()].filter(
+    (participant) => !getParticipantIsViewer(participant)
+  ).length
 
 export const Conference = ({
   roomId,
@@ -245,8 +253,9 @@ export const Conference = ({
     if (
       userPreferencesSnap.is_auto_mute_large_room_enabled &&
       !hasAutoMutedRef.current &&
+      !isViewer &&
       userConfig.audioEnabled &&
-      room.numParticipants > apiConfig.auto_mute_on_join_threshold
+      countSpeakers(room) > apiConfig.auto_mute_on_join_threshold
     ) {
       hasAutoMutedRef.current = true
       await room.localParticipant.setMicrophoneEnabled(false)
@@ -255,6 +264,7 @@ export const Conference = ({
   }, [
     apiConfig,
     room,
+    isViewer,
     userConfig.audioEnabled,
     userPreferencesSnap.is_auto_mute_large_room_enabled,
   ])
