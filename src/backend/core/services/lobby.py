@@ -13,6 +13,8 @@ from django.utils import timezone
 
 from core import models, utils
 
+from .seats import JoinRole, SeatService, is_viewers_enabled
+
 logger = logging.getLogger(__name__)
 
 
@@ -158,6 +160,19 @@ class LobbyService:
             )
         )
 
+    @staticmethod
+    def _joins_as_viewer(room, user, participant_id, role) -> Optional[bool]:
+        """Whether the participant joins as a viewer, None if the room has none.
+
+        Called each time a token is issued: the seat of a participant is kept
+        across calls, so asking again never takes a second seat.
+        """
+        if not is_viewers_enabled(room):
+            return None
+
+        identity = participant_id if user.is_anonymous else str(user.sub)
+        return SeatService().assign_role(room, identity, user, role) == JoinRole.VIEWER
+
     def request_entry(
         self,
         room: models.Room,
@@ -176,6 +191,9 @@ class LobbyService:
         3. If unknown, add to waiting list
         4. If accepted, generate LiveKit config
         5. If denied, do nothing.
+
+        Each tab is a participant of its own: the frontend keeps one participant
+        id per tab and sends it back on each request.
         """
 
         participant = None
@@ -192,6 +210,12 @@ class LobbyService:
         if self.can_bypass_lobby(room=room, user=user, role=user_role):
             if not is_new_participant:
                 self.clear_participant_cache(room.id, participant.id)
+            elif participant_id:
+                # Not in the lobby, but signed by this server: an id it minted
+                # for this tab. Keep it, so that the tab keeps its LiveKit
+                # identity, and its seat when the room has viewers.
+                participant.id = str(participant_id)
+                participant.color = utils.generate_color(participant.id)
             participant.status = LobbyParticipantStatus.ACCEPTED
 
             livekit_config = utils.generate_livekit_config(
@@ -203,6 +227,7 @@ class LobbyService:
                 participant_id=participant.id,
                 role=user_role,
                 encryption_mode=room.encryption_mode,
+                viewer=self._joins_as_viewer(room, user, participant.id, user_role),
             )
             return participant, livekit_config
 
@@ -226,6 +251,7 @@ class LobbyService:
                 participant_id=participant.id,
                 role=user_role,
                 encryption_mode=room.encryption_mode,
+                viewer=self._joins_as_viewer(room, user, participant.id, user_role),
             )
 
         return participant, livekit_config

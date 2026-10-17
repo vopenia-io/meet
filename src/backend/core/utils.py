@@ -85,6 +85,7 @@ def generate_token(  # noqa: PLR0917
     participant_id: Optional[str] = None,
     ttl: Optional[timedelta] = None,
     encryption_mode: Optional[str] = None,
+    viewer: Optional[bool] = None,
 ) -> str:
     """Generate a LiveKit access token for a user in a specific room.
 
@@ -103,6 +104,8 @@ def generate_token(  # noqa: PLR0917
         ttl (Optional[timedelta]): Token validity duration. Defaults to LiveKit SDK default.
         encryption_mode (Optional[str]): Encryption mode of the room, advertised in
                          the room's metadata when this token creates the LiveKit room.
+        viewer (Optional[bool]): Whether the user joins as a viewer, who cannot
+                         publish. None when the room has no viewers.
 
     Returns:
         str: The LiveKit JWT access token.
@@ -110,6 +113,9 @@ def generate_token(  # noqa: PLR0917
 
     is_admin_or_owner = role in ("owner", "administrator")
     sources = get_publish_sources(role, sources)
+
+    if viewer:
+        sources = []
 
     video_grants = VideoGrants(
         room=room,
@@ -136,6 +142,14 @@ def generate_token(  # noqa: PLR0917
     )
     display_name = (username or default_username) if can_edit else default_username
 
+    attributes = {
+        "color": color,
+        "room_role": role,
+        "is_authenticated": "true" if user.is_authenticated else "false",
+    }
+    if viewer is not None:
+        attributes["viewer"] = "true" if viewer else "false"
+
     token = (
         AccessToken(
             api_key=settings.LIVEKIT_CONFIGURATION["api_key"],
@@ -144,13 +158,7 @@ def generate_token(  # noqa: PLR0917
         .with_grants(video_grants)
         .with_identity(identity)
         .with_name(display_name)
-        .with_attributes(
-            {
-                "color": color,
-                "room_role": role,
-                "is_authenticated": "true" if user.is_authenticated else "false",
-            }
-        )
+        .with_attributes(attributes)
     )
     if ttl is not None:
         token = token.with_ttl(ttl)
@@ -172,6 +180,7 @@ def generate_livekit_config(  # noqa: PLR0917
     configuration: Optional[dict] = None,
     participant_id: Optional[str] = None,
     encryption_mode: Optional[str] = None,
+    viewer: Optional[bool] = None,
 ) -> dict:
     """Generate LiveKit configuration for room access.
 
@@ -185,6 +194,8 @@ def generate_livekit_config(  # noqa: PLR0917
         participant_id (Optional[str]): Stable identifier for anonymous users;
                          used as identity when user.is_anonymous.
         encryption_mode (Optional[str]): Encryption mode of the room.
+        viewer (Optional[bool]): Whether the user joins as a viewer. When set,
+                         the configuration also tells the role the user joins with.
 
     Returns:
         dict: LiveKit configuration with URL, room and access token
@@ -194,7 +205,7 @@ def generate_livekit_config(  # noqa: PLR0917
     if configuration is not None:
         sources = configuration.get("can_publish_sources", None)
 
-    return {
+    livekit_config = {
         "url": settings.LIVEKIT_CONFIGURATION["url"],
         "room": room_id,
         "token": generate_token(
@@ -206,8 +217,13 @@ def generate_livekit_config(  # noqa: PLR0917
             role=role,
             participant_id=participant_id,
             encryption_mode=encryption_mode,
+            viewer=viewer,
         ),
     }
+    if viewer is not None:
+        livekit_config["role"] = "viewer" if viewer else "participant"
+
+    return livekit_config
 
 
 def generate_s3_authorization_headers(key):

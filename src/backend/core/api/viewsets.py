@@ -85,6 +85,7 @@ from core.services.room_roles import (
     RoomRoleError,
     RoomRoleService,
 )
+from core.services.seats import SeatService, get_threshold
 from core.services.subtitle import SubtitleException, SubtitleService
 from core.services.transit_code import TransitCodeService
 from core.tasks.connection_test import delete_connection_test_room
@@ -717,6 +718,24 @@ class RoomViewSet(  # pylint: disable=too-many-public-methods
                 "livekit": livekit,
             }
         )
+
+    @decorators.action(
+        detail=True,
+        methods=["get"],
+        url_path="seats",
+        permission_classes=[],
+    )
+    def seats(self, request, pk=None):  # pylint: disable=unused-argument
+        """Tell whether the requester would join the room as a viewer.
+
+        Shown before joining: beyond the threshold, arrivals join as viewers,
+        except owners and administrators.
+        """
+        room = self.get_object()
+        full = SeatService().is_full(room) and not room.is_administrator_or_owner(
+            request.user
+        )
+        return drf_response.Response({"full": full, "threshold": get_threshold(room)})
 
     @decorators.action(
         detail=True,
