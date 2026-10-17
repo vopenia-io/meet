@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useSnapshot } from 'valtio'
 import { css } from '@/styled-system/css'
 import { VStack } from '@/styled-system/jsx'
@@ -19,6 +19,9 @@ import { joinRoom, type JoinRoomParams } from '../api/joinRoom'
 import { ApiAccessLevel, type ApiRoom } from '../api/ApiRoom'
 import { ApiLobbyStatus } from '../api/requestEntry'
 import { useLobby } from '../hooks/useLobby'
+import { fetchSeats } from '../api/fetchSeats'
+
+const SEATS_POLL_INTERVAL_MS = 10_000
 
 const LobbyMessage = ({
   title,
@@ -58,6 +61,18 @@ export const Lobby = ({
   const { openLoginHint } = useLoginHint()
 
   const displayName = username || user?.full_name
+
+  // Tell people beforehand that they will join as viewers. Their role is only
+  // decided when they join: seats may free up or fill up in the meantime.
+  const { t: tViewers } = useTranslation('rooms', { keyPrefix: 'viewers' })
+  const { data: seats } = useQuery({
+    queryKey: [keys.seats, roomId],
+    queryFn: () => fetchSeats(roomId),
+    enabled: !!configData?.viewers?.enabled,
+    refetchInterval: SEATS_POLL_INTERVAL_MS,
+    retry: false,
+  })
+  const joinsAsViewer = !!seats?.full
 
   // Join strategy:
   // 1. Submitting the form asks to join the room, which checks access
@@ -144,7 +159,9 @@ export const Lobby = ({
       return (
         <Form
           onSubmit={handleSubmit}
-          submitLabel={t('joinLabel')}
+          submitLabel={
+            joinsAsViewer ? tViewers('joinAsViewer') : t('joinLabel')
+          }
           submitButtonProps={{
             fullWidth: true,
           }}
@@ -153,6 +170,21 @@ export const Lobby = ({
             <H lvl={1} margin="sm" centered>
               {t('heading')}
             </H>
+            {joinsAsViewer && (
+              <Text
+                as="p"
+                variant="note"
+                className={css({
+                  backgroundColor: 'primary.100',
+                  borderRadius: '8px',
+                  paddingX: '1rem',
+                  paddingY: '0.75rem',
+                  textAlign: 'center',
+                })}
+              >
+                {tViewers('joinBanner', { count: seats.threshold })}
+              </Text>
+            )}
             {(!isLoggedIn ||
               configData?.authenticated_users_can_edit_display_name) && (
               <Field
