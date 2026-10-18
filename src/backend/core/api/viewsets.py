@@ -747,8 +747,9 @@ class RoomViewSet(  # pylint: disable=too-many-public-methods
 
         Shown before joining: beyond the threshold, arrivals join as viewers,
         except owners, and except the requester holding a seat already, for
-        instance after reloading their tab within the grace period. The tab is
-        given as in request-entry.
+        instance after reloading their tab within the grace period. The tab
+        gives the signed participant id request-entry gave it, as
+        participant_id.
         """
         room = self.get_object()
         seat_service = SeatService()
@@ -759,13 +760,18 @@ class RoomViewSet(  # pylint: disable=too-many-public-methods
             if request.user.is_authenticated:
                 identity = str(request.user.sub)
             else:
-                lobby_service = LobbyService()
-                tab = request.query_params.get("tab")
-                identity = lobby_service.get_tab_participant_id(
-                    lobby_service.get_browser_id(request),
-                    tab if tab and len(tab) <= 64 else None,
-                )
-            full = not seat_service.has_seat(room.pk, identity)
+                identity = None
+                signed = request.query_params.get("participant_id")
+                if signed:
+                    try:
+                        identity = str(
+                            serializers.RequestEntrySerializer().validate_participant_id(
+                                signed
+                            )
+                        )
+                    except drf_exceptions.ValidationError:
+                        identity = None
+            full = not (identity and seat_service.has_seat(room.pk, identity))
         return drf_response.Response({"full": full, "threshold": get_threshold(room)})
 
     @decorators.action(

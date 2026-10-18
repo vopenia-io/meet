@@ -214,13 +214,16 @@ def test_api_rooms_viewers_seats_tab_holding_seat(viewers_enabled):
         access_level=RoomAccessLevel.PUBLIC, configuration={"viewers_threshold": 1}
     )
     browser = APIClient()
-    assert request_entry(browser, room, tab="tab-1")["role"] == "participant"
+    first = request_entry_response(browser, room)
+    assert first["livekit"]["role"] == "participant"
     url = f"/api/v1.0/rooms/{room.id}/seats/"
 
-    assert browser.get(url, {"tab": "tab-1"}).json()["full"] is False
-    # Another tab of the same browser, or another browser, would be a viewer.
-    assert browser.get(url, {"tab": "tab-2"}).json()["full"] is True
-    assert APIClient().get(url, {"tab": "tab-1"}).json()["full"] is True
+    assert browser.get(url, {"participant_id": first["id"]}).json()["full"] is False
+    # Another tab, without the id, would be a viewer.
+    assert browser.get(url).json()["full"] is True
+    # The identity alone, which everyone in the room sees, proves nothing.
+    identity = decode_token(first["livekit"]["token"])["sub"]
+    assert browser.get(url, {"participant_id": identity}).json()["full"] is True
 
 
 def test_api_rooms_viewers_seats_authenticated_holding_seat(viewers_enabled):
