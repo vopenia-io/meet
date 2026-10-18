@@ -681,12 +681,12 @@ class RoomViewSet(  # pylint: disable=too-many-public-methods
 
         viewer = None
         if is_viewers_enabled(room):
-            if not room.is_administrator_or_owner(request.user):
+            if not models.RoleChoices.check_owner_role(role):
                 # Seats are given by request-entry, which the client calls
                 # when this answer has no livekit object: a token given here
-                # would join without a seat.
+                # would join without a seat. Owners speak beyond the
+                # threshold, they need no seat.
                 return drf_response.Response(data)
-            # Owners and administrators always join as participants.
             viewer = False
 
         if LobbyService.can_bypass_lobby(room=room, user=request.user, role=role):
@@ -746,11 +746,11 @@ class RoomViewSet(  # pylint: disable=too-many-public-methods
         """Tell whether the requester would join the room as a viewer.
 
         Shown before joining: beyond the threshold, arrivals join as viewers,
-        except owners and administrators.
+        except owners.
         """
         room = self.get_object()
-        full = SeatService().is_full(room) and not room.is_administrator_or_owner(
-            request.user
+        full = SeatService().is_full(room) and not models.RoleChoices.check_owner_role(
+            room.get_role(request.user)
         )
         return drf_response.Response({"full": full, "threshold": get_threshold(room)})
 
