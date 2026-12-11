@@ -24,6 +24,7 @@ import dj_database_url
 import sentry_sdk
 from configurations import Configuration, values
 from lasuite.configuration.values import SecretFileValue
+from lasuite.native_auth.conf import oauth2_provider_settings
 from pydantic import BaseModel, PositiveInt, TypeAdapter
 from pydantic import ValidationError as PydanticValidationError
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -370,6 +371,8 @@ class Base(Configuration):
         "rest_framework",
         "parler",
         "easy_thumbnails",
+        "oauth2_provider",
+        "lasuite.native_auth",
         # Django
         "django.contrib.auth",
         "django.contrib.contenttypes",
@@ -401,6 +404,7 @@ class Base(Configuration):
         "DEFAULT_AUTHENTICATION_CLASSES": (
             "core.authentication.backends.SessionAuthenticationWith401",
             "core.authentication.user_token.UserAccessJWTAuthentication",
+            "lasuite.native_auth.authentication.NativeAuthAuthentication",
         ),
         "DEFAULT_PARSER_CLASSES": [
             "rest_framework.parsers.JSONParser",
@@ -465,6 +469,13 @@ class Base(Configuration):
             "connection_test": values.Value(
                 default="30/minute",
                 environ_name="CONNECTION_TEST_THROTTLE_RATES",
+                environ_prefix=None,
+            ),
+            # Failed requests per IP address on the native-auth token and
+            # revocation endpoints; successful requests are not counted.
+            "native_auth_failed_requests": values.Value(
+                default="30/minute",
+                environ_name="NATIVE_AUTH_FAILED_REQUESTS_THROTTLE_RATES",
                 environ_prefix=None,
             ),
         },
@@ -1263,6 +1274,26 @@ class Base(Configuration):
         environ_name="TRANSIT_CODE_TTL",
         environ_prefix=None,
     )
+
+    # Native apps (lasuite.native_auth): apps signing the user in through the
+    # system browser (RFC 8252, PKCE) and calling the API with a Bearer token.
+    # Maps each client id to its redirect URIs, for example:
+    # {"acme-ios": {"name": "Acme for iOS",
+    #               "redirect_uris": ["fr.acme.app:/oauth/callback"]}}
+    # Without any app declared, the native-auth endpoints refuse every request.
+    NATIVE_AUTH_CLIENTS = values.DictValue(
+        {}, environ_name="NATIVE_AUTH_CLIENTS", environ_prefix=None
+    )
+    OAUTH2_PROVIDER = oauth2_provider_settings(
+        access_token_expire_seconds=values.PositiveIntegerValue(
+            600, environ_name="NATIVE_AUTH_ACCESS_TOKEN_TTL", environ_prefix=None
+        ),
+        refresh_token_expire_seconds=values.PositiveIntegerValue(
+            30 * 24 * 60 * 60,
+            environ_name="NATIVE_AUTH_REFRESH_TOKEN_TTL",
+            environ_prefix=None,
+        ),
+    )
     TRANSIT_CODE_CACHE_PREFIX = values.Value(
         "transit-code",
         environ_name="TRANSIT_CODE_CACHE_PREFIX",
@@ -1488,6 +1519,13 @@ class Base(Configuration):
                 "handlers": ["audit_console"],
                 "level": AUDIT_LOG_LEVEL,
                 "propagate": False,
+            },
+            # oauthlib logs the authorization codes of the native apps at the
+            # DEBUG level: keep it above DEBUG, whatever the root level.
+            "oauthlib": {
+                "level": values.Value(
+                    "INFO", environ_name="LOGGING_LEVEL_OAUTHLIB", environ_prefix=None
+                ),
             },
         },
     }
@@ -1806,6 +1844,13 @@ class Development(Base):
 
 class Test(Base):
     """Test environment settings"""
+
+    NATIVE_AUTH_CLIENTS = {
+        "meet-test-app": {
+            "name": "Meet test app",
+            "redirect_uris": ["fr.lasuite.meet.test:/oauth/callback"],
+        },
+    }
 
     LOGGING = values.DictValue(
         {

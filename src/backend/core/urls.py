@@ -61,6 +61,7 @@ urlpatterns = [
             [
                 *router.urls,
                 *oidc_urls,
+                path("native-auth/", include("lasuite.native_auth.urls")),
                 path("config/", get_frontend_configuration, name="config"),
             ]
         ),

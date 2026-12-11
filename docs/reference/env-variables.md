@@ -42,6 +42,7 @@ their switch is set:
 - the external API: [`EXTERNAL_API_ENABLED`](#EXTERNAL_API_ENABLED), plus [`APPLICATION_ENABLED`](#APPLICATION_ENABLED) for application tokens
 - add-ons: [`ADDONS_ENABLED`](#ADDONS_ENABLED) and [`EXTERNAL_API_ENABLED`](#EXTERNAL_API_ENABLED)
 - Meet in another application's iframe: [`USER_ACCESS_TOKEN_ENABLED`](#USER_ACCESS_TOKEN_ENABLED) and the external API
+- native apps signing in through the system browser: [`NATIVE_AUTH_CLIENTS`](#NATIVE_AUTH_CLIENTS)
 - the room purge: [`ROOM_INACTIVITY_DELETION_DAYS`](#ROOM_INACTIVITY_DELETION_DAYS) or [`ROOM_DELETED_RETENTION_DAYS`](#ROOM_DELETED_RETENTION_DAYS)
 
 ## Backend
@@ -387,6 +388,17 @@ It needs the [External API (applications)](#external-api-applications) switched 
 | `TRANSIT_CODE_TTL`{#TRANSIT_CODE_TTL} | No | `60` | Seconds a transit code stays valid. It needs to last only through the redirect and the exchange. |
 | `EXCHANGE_ACCESS_TOKEN_THROTTLE_RATES`{#EXCHANGE_ACCESS_TOKEN_THROTTLE_RATES} | No | `30/minute` | Rate limit for transit code exchanges, per client address |
 
+### Native apps
+
+These settings let native apps (iOS, Android, desktop) sign the user in through the system browser, as [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252) describes, then call the API with a Bearer access token, like the web app with its session cookie. The app opens `/api/v1.0/native-auth/authorize/` with a PKCE challenge, the user signs in with the usual OIDC login, and the app exchanges the code it receives at `/api/v1.0/native-auth/token/`. It revokes its tokens at `/api/v1.0/native-auth/revoke/` when the user signs out. The protocol is documented in [django-lasuite](https://github.com/suitenumerique/django-lasuite/blob/main/documentation/how-to-use-native-app-authentication.md).
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `NATIVE_AUTH_CLIENTS`{#NATIVE_AUTH_CLIENTS} | For native apps | `{}` | The apps allowed to sign in, mapping each client id to its redirect URIs, e.g. `{"acme-ios": {"name": "Acme for iOS", "redirect_uris": ["fr.acme.app:/oauth/callback"]}}`. A redirect URI is a private-use scheme named after a domain of the app, an https URI the app claims, or `http://127.0.0.1/...` for a desktop app. Without any app, the native-auth endpoints refuse every request. An app removed from the list loses its tokens at once. |
+| `NATIVE_AUTH_ACCESS_TOKEN_TTL`{#NATIVE_AUTH_ACCESS_TOKEN_TTL} | No | `600` | Access token lifetime, in seconds |
+| `NATIVE_AUTH_REFRESH_TOKEN_TTL`{#NATIVE_AUTH_REFRESH_TOKEN_TTL} | No | `2592000` | Refresh token lifetime, in seconds, from its last use: the app stays signed in as long as it is used within this delay. Each refresh token works once; a reused one revokes the session. |
+| `NATIVE_AUTH_FAILED_REQUESTS_THROTTLE_RATES`{#NATIVE_AUTH_FAILED_REQUESTS_THROTTLE_RATES} | No | `30/minute` | Failed requests allowed per client address on the token and revocation endpoints. Successful requests are not counted, so the users behind a shared address can refresh their tokens freely. |
+
 ### External API (user's OIDC token) { #external-api-oidc-resource-server }
 
 Lets an application call the external API with the access token its user got from your [OIDC](https://openid.net/developers/how-connect-works/) provider, separate from the browser login. What the mode needs is in [External API: User's OIDC token](external-api.md#users-oidc-token).
@@ -449,6 +461,7 @@ Showing Meet in an iframe depends on `X-Frame-Options` and CSP `frame-ancestors`
 | `LOGGING_LEVEL_LOGGERS_APP`{#LOGGING_LEVEL_LOGGERS_APP} | No | `INFO` | Log level of the backend's `core` loggers |
 | `LOGGING_LEVEL_REQUEST_SUMMARY`{#LOGGING_LEVEL_REQUEST_SUMMARY} | No | `WARNING` | Log level of the per-request summary logger |
 | `LOGGING_LEVEL_DOCKERFLOW`{#LOGGING_LEVEL_DOCKERFLOW} | No | `WARNING` | Log level of the health checks behind `/__heartbeat__` |
+| `LOGGING_LEVEL_OAUTHLIB`{#LOGGING_LEVEL_OAUTHLIB} | No | `INFO` | Log level of oauthlib, used by the native apps. Keep it above `DEBUG`: at that level, it logs the authorization codes |
 | `LOGGING_SILENCED_401_PATHS`{#LOGGING_SILENCED_401_PATHS} | No | `["/api/v1.0/users/me/"]` | Paths whose 401 responses are not logged |
 
 ### Audit logging

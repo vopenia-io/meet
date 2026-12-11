@@ -6,6 +6,7 @@ Meet audits are declared in ``core.auditing``.
 
 from django.contrib.auth.models import Group
 
+from lasuite.native_auth.authentication import NativeAuthAuthentication
 from lasuite.oidc_resource_server.authentication import ResourceServerAuthentication
 
 from core import audit, models
@@ -87,5 +88,6 @@ audit.register_auth_method(ResourceServerAuthentication, "resource_server")
 audit.register_auth_method(MenshenAuthentication, "menshen_token")
 audit.register_auth_method(LiveKitTokenAuthentication, "livekit_token")
 audit.register_auth_method(UserAccessJWTAuthentication, "user_access_jwt")
+audit.register_auth_method(NativeAuthAuthentication, "native_app")
 audit.register_auth_method(HeaderBasedAuthentication, "shared_secret")
 audit.register_auth_method(ServerToServerAuthentication, "shared_secret")
