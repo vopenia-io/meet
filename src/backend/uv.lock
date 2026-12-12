@@ -850,14 +850,10 @@ wheels = [
 
 [[package]]
 name = "django-lasuite"
-version = "1.0.0"
-source = { registry = "https://pypi.org/simple" }
+version = "1.3.0"
+source = { git = "https://github.com/vopenia-io/django-lasuite?rev=6404e3e8029557c0e01ffbad2907eee3418c99aa#6404e3e8029557c0e01ffbad2907eee3418c99aa" }
 dependencies = [
     { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0f/cc/35335b826b039c43da68a0e624e154f60c3ac6c83f01f9b4ad6ce91faf03/django_lasuite-1.0.0.tar.gz", hash = "sha256:8921aaba5a78f1f9728cee2cc4596755478108f17146d4a2fccb393c043a05a3", size = 45815, upload-time = "2026-10-30T14:57:31.764Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/6f/d1df3f2881cda711e569b8e685ad3a846ca9c71226340597cee1c09beae0/django_lasuite-1.0.0-py3-none-any.whl", hash = "sha256:23d589be9496b1f484772b49f3c4c4a81e70affd537e3c50abf15303c84d7cb0", size = 68529, upload-time = "2026-10-30T14:57:30.416Z" },
 ]
 
 [package.optional-dependencies]
@@ -865,7 +861,9 @@ all = [
     { name = "celery" },
     { name = "cryptography" },
     { name = "django-configurations" },
+    { name = "django-oauth-toolkit" },
     { name = "djangorestframework" },
+    { name = "dockerflow" },
     { name = "joserfc" },
     { name = "mozilla-django-oidc" },
     { name = "pyjwt" },
@@ -1487,7 +1485,7 @@ requires-dist = [
     { name = "django-cors-headers", specifier = "==4.9.0" },
     { name = "django-countries", specifier = "==9.1.0" },
     { name = "django-filter", specifier = "==26.2" },
-    { name = "django-lasuite", extras = ["all"], specifier = "==1.0.0" },
+    { name = "django-lasuite", extras = ["all"], git = "https://github.com/vopenia-io/django-lasuite?rev=6404e3e8029557c0e01ffbad2907eee3418c99aa" },
     { name = "django-oauth-toolkit", specifier = "==3.4.2" },
     { name = "django-parler", specifier = "==2.4" },
     { name = "django-pydantic-field", specifier = "==0.5.6" },

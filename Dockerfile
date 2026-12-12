@@ -16,6 +16,8 @@ RUN apk update && \
 # ---- Back-end builder image ----
 FROM base AS back-builder
 
+# uv needs git to fetch the django-lasuite fork, pinned to a commit
+RUN apk add --no-cache git
 
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy

@@ -33,7 +33,7 @@ dependencies = [
     "django-cors-headers==4.9.0",
     "django-countries==9.1.0",
     "django-filter==26.2",
-    "django-lasuite[all]==1.0.0",
+    "django-lasuite[all] @ git+https://github.com/vopenia-io/django-lasuite@6404e3e8029557c0e01ffbad2907eee3418c99aa",
     "django-oauth-toolkit==3.4.2",
     "django-parler==2.4",
     "redis==5.2.1",
