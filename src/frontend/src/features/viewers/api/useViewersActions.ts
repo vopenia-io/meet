@@ -1,5 +1,6 @@
 import { fetchApi } from '@/api/fetchApi'
 import { useRoomData } from '@/features/rooms/livekit/hooks/useRoomData'
+import { getLiveKitAuthHeaders } from '@/features/rooms/utils/getLiveKitAuthHeaders'
 
 /** Change the role of the participants of a room with viewers. */
 export const useViewersActions = () => {
@@ -11,7 +12,7 @@ export const useViewersActions = () => {
     }
     return fetchApi(`rooms/${data.id}/${action}/`, {
       method: 'POST',
-      ...(token && { headers: { Authorization: `Bearer ${token}` } }),
+      ...(token && { headers: getLiveKitAuthHeaders(token) }),
       body: JSON.stringify({ participant_identity: identity }),
     })
   }

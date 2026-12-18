@@ -129,7 +129,9 @@ def test_move_me_without_a_token(mock_move, room, settings):
 
     response = client.post(url, {}, format="json")
 
-    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    # Without credentials, the LiveKit backend (no authenticate header) gives
+    # a 403, as for every action it guards on main.
+    assert response.status_code == status.HTTP_403_FORBIDDEN
     mock_move.assert_not_called()
 
 

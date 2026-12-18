@@ -131,6 +131,7 @@ def test_api_rooms_join_access(mock_token, access_level, requester, can_join_dir
             role=role,
             participant_id=None,
             encryption_mode="none",
+            viewer=None,
         )
     else:
         mock_token.assert_not_called()
@@ -256,6 +257,7 @@ def test_api_rooms_join_unregistered_allowed(mock_token, authenticated, settings
         role=None,
         participant_id=None,
         encryption_mode="none",
+        viewer=None,
     )
 
 
@@ -290,6 +292,7 @@ def test_api_rooms_join_unregistered_allowed_not_normalized(mock_token, settings
         role=None,
         participant_id=None,
         encryption_mode="none",
+        viewer=None,
     )
 
 

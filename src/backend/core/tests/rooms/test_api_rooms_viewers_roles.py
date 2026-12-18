@@ -79,7 +79,7 @@ def with_token(room, identity):
         room=str(room.id), user=AnonymousUser(), participant_id=identity
     )
     client = APIClient()
-    client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+    client.credentials(HTTP_AUTHORIZATION=f"X-LiveKit-Token {token}")
     return client
 
 
