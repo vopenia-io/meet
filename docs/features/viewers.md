@@ -51,17 +51,19 @@ sequenceDiagram
 
     Browser->>Backend: GET seats/ (polled on the join screen)
     Backend-->>Browser: full, threshold
-    Browser->>Backend: POST request-entry/
+    Browser->>Backend: POST join/
+    Backend-->>Browser: The room, no token (owners: a participant token)
+    Browser->>Backend: POST request-entry/ (participant_id of the tab, if any)
     Backend->>Backend: Take a seat if one is left (Lua)
-    Backend-->>Browser: Token: participant, or viewer (cannot publish)
+    Backend-->>Browser: Signed participant_id, token: participant, or viewer (cannot publish)
     Browser->>LiveKit: Connect
     LiveKit-->>Backend: Webhook participant_joined
     Backend->>Backend: Mark the seat active
 ```
 
-In a room with viewers, reading a room only gives a token to its owners, who need no seat: a token issued on every read would hold a seat for nothing. Everyone else joins through `request-entry`, which admits them at once unless they have to wait in the lobby.
+Reading a room never gives a token. In a room with viewers, `join` only gives one to its owners, who need no seat: a token given there would join without a seat. Everyone else gets no token from `join`, and the join screen asks `request-entry`, which admits them at once unless they have to wait in the lobby.
 
-The identity of a signed-out person is derived from the signed lobby cookie and an id each tab keeps in its session storage: each tab of a browser joins as its own participant, and a tab reloaded within the grace period gets its seat back.
+`request-entry` answers with a participant id signed by the backend, which is also the LiveKit identity of a signed-out person. Each tab keeps it in its session storage and sends it back, to `request-entry` and to `seats`: each tab of a browser joins as its own participant, and a tab reloaded within the grace period keeps its identity and gets its seat back. An identity read in the room carries no signature, so it cannot be used to take someone's seat.
 
 Tokens carry a `viewer` attribute, read by every client. A viewer's token grants no source to publish.
 
@@ -69,9 +71,11 @@ Tokens carry a `viewer` attribute, read by every client. A viewer's token grants
 
 | Endpoint                     | Who                                                                                     | What                                                                                                            |
 |------------------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| `POST promote-viewer/`       | Authenticated participants, owners, administrators                                      | The viewer gets a seat, the publishing rights of the room, and their hand is lowered                             |
+| `POST promote-viewer/`       | Authenticated participants, owners, administrators                                      | The viewer gets a seat, the publishing rights of their role, and their hand is lowered. In a room that restricts publishing, they become a speaker |
 | `POST demote-participant/`   | Anyone for themselves (LiveKit token); authenticated participants for someone else      | The participant goes back to viewers. Refused to the last authenticated participant connected, and for phone callers; only owners and administrators can send back an owner or administrator |
 | `POST take-seat/`            | An authenticated viewer, while no authenticated participant is connected                | The viewer takes the seat of an unauthenticated participant, who becomes a viewer                                |
+
+The publishing rights are those of the participant's role in the room (`utils.get_publish_sources`): the room's sources, or the default ones for owners and administrators. A viewer let in a room that restricts what its participants publish becomes a speaker, as a host would make them: the `is_speaker` attribute and the default sources. Going back to viewers ends that exemption.
 
 Seats change first, then the LiveKit permission and the `viewer` attribute. LiveKit replaces a permission as a whole, so every field is given. When LiveKit fails, the seats are put back. When a participant holding a seat joins with a viewer token, for instance after a reconnection that missed the refreshed token, their rights are given back.
 
