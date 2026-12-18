@@ -233,6 +233,9 @@ export const MainNotificationToast = () => {
           },
           { timeout: NotificationDuration.VIEWER_ROLE_CHANGED }
         )
+        // A viewer let in a room that restricts publishing is made a speaker
+        // in the same change: one toast tells both.
+        if (!('room_role' in changedAttributes)) return
       }
       if ('room_role' in changedAttributes) {
         toastQueue.add(
