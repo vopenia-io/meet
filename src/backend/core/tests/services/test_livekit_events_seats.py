@@ -115,7 +115,7 @@ def test_joined_without_seat_beyond_threshold_becomes_viewer(
     mock_update.assert_called_once_with(
         room_name=str(room.id),
         identity="late",
-        attributes={"viewer": "true"},
+        attributes={"viewer": "true", "is_speaker": ""},
         permission={
             "can_subscribe": True,
             "can_publish": False,
@@ -169,7 +169,7 @@ def test_joined_egress_and_agents_take_no_seat(service, seats, kind):
 @mock.patch.object(ParticipantsManagement, "update")
 def test_joined_with_viewer_token_while_holding_seat(mock_update, service, seats):
     """A promoted participant rejoining with an old viewer token gets their rights."""
-    room = RoomFactory(configuration={"can_publish_sources": ["microphone"]})
+    room = RoomFactory()
     seats.activate(room.id, "someone", {"sid": "PA_old"}, force=True)
 
     service._handle_participant_joined(
@@ -184,7 +184,43 @@ def test_joined_with_viewer_token_while_holding_seat(mock_update, service, seats
             "can_subscribe": True,
             "can_publish": True,
             "can_publish_data": True,
-            "can_publish_sources": ["MICROPHONE"],
+            "can_publish_sources": [
+                "CAMERA",
+                "MICROPHONE",
+                "SCREEN_SHARE",
+                "SCREEN_SHARE_AUDIO",
+            ],
+        },
+    )
+
+
+@mock.patch.object(ParticipantsManagement, "update")
+def test_joined_with_viewer_token_while_holding_seat_locked_room(
+    mock_update, service, seats
+):
+    """In a room that restricts what its participants publish, a promoted
+    participant comes back as a speaker, exempted from the restriction."""
+    room = RoomFactory(configuration={"can_publish_sources": ["microphone"]})
+    seats.activate(room.id, "someone", {"sid": "PA_old"}, force=True)
+
+    service._handle_participant_joined(
+        event("participant_joined", room.id, attributes={"viewer": "true"})
+    )
+
+    mock_update.assert_called_once_with(
+        room_name=str(room.id),
+        identity="someone",
+        attributes={"viewer": "false", "is_speaker": "true"},
+        permission={
+            "can_subscribe": True,
+            "can_publish": True,
+            "can_publish_data": True,
+            "can_publish_sources": [
+                "CAMERA",
+                "MICROPHONE",
+                "SCREEN_SHARE",
+                "SCREEN_SHARE_AUDIO",
+            ],
         },
     )
 

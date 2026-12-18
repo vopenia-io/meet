@@ -39,7 +39,7 @@ from .seats import (
     get_threshold,
     is_owner,
     is_publisher,
-    livekit_permission,
+    role_update,
     seat_info,
 )
 from .sip_management import SIPException, SIPManagement
@@ -515,11 +515,12 @@ class LiveKitEventsService:
             return
 
         try:
+            attributes, permission = role_update(room, viewer=True)
             ParticipantsManagement().update(
                 room_name=str(room_id),
                 identity=identity,
-                attributes={"viewer": "true"},
-                permission=livekit_permission(room, viewer=True),
+                attributes=attributes,
+                permission=permission,
             )
         except ParticipantsManagementException:
             logger.exception("Could not make participant %s a viewer", identity)
@@ -537,11 +538,14 @@ class LiveKitEventsService:
             return
 
         try:
+            # They hold a seat but joined with a viewer token: they were let
+            # in to speak, as promote does.
+            attributes, permission = role_update(room, viewer=False)
             ParticipantsManagement().update(
                 room_name=str(room_id),
                 identity=identity,
-                attributes={"viewer": "false"},
-                permission=livekit_permission(room, viewer=False),
+                attributes=attributes,
+                permission=permission,
             )
         except ParticipantsManagementException:
             logger.exception("Could not restore participant %s rights", identity)

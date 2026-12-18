@@ -268,16 +268,36 @@ def seat_info(participant) -> dict:
     return info
 
 
-def livekit_permission(room, viewer: bool) -> dict:
+def is_room_locked(room) -> bool:
+    """Whether the room restricts what its participants publish: a source of
+    the default ones is missing from its own (the frontend's useHasLockedSource).
+    """
+    sources = (room.configuration or {}).get("can_publish_sources")
+    return sources is not None and not set(settings.LIVEKIT_DEFAULT_SOURCES) <= set(
+        sources
+    )
+
+
+def livekit_permission(
+    room, viewer: bool, role: Optional[str] = None, speaker: bool = False
+) -> dict:
     """LiveKit permission of a participant or a viewer of the room.
+
+    A participant publishes the sources of their role (utils.get_publish_sources:
+    the room's, or the default ones for owners and administrators), a speaker
+    the default ones, whatever the room restricts.
 
     UpdateParticipant replaces the whole permission, so every field is given.
     """
     sources = []
     if not viewer:
-        sources = (room.configuration or {}).get("can_publish_sources")
-        if sources is None:
-            sources = settings.LIVEKIT_DEFAULT_SOURCES
+        sources = (
+            settings.LIVEKIT_DEFAULT_SOURCES
+            if speaker
+            else utils.get_publish_sources(
+                role, (room.configuration or {}).get("can_publish_sources")
+            )
+        )
 
     return {
         "can_subscribe": True,
@@ -285,6 +305,25 @@ def livekit_permission(room, viewer: bool) -> dict:
         "can_publish_data": True,
         "can_publish_sources": [source.upper() for source in sources],
     }
+
+
+def role_update(room, viewer: bool, role: Optional[str] = None) -> tuple[dict, dict]:
+    """Attributes and permission of a participant becoming a viewer, or the reverse.
+
+    A viewer let in a room that restricts what its participants publish
+    becomes a speaker, as a host would make them (is_speaker): they were let
+    in to speak. Going back to viewers ends the exemption.
+    """
+    attributes = {"viewer": "true" if viewer else "false"}
+    speaker = False
+    if viewer:
+        attributes["is_speaker"] = ""
+    elif role not in (models.RoleChoices.OWNER, models.RoleChoices.ADMIN) and (
+        is_room_locked(room)
+    ):
+        speaker = True
+        attributes["is_speaker"] = "true"
+    return attributes, livekit_permission(room, viewer=viewer, role=role, speaker=speaker)
 
 
 class SeatService:

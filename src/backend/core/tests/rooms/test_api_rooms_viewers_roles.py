@@ -165,8 +165,57 @@ def test_promote_participant(viewers_enabled, livekit_participants):
     assert response.status_code == 409
 
 
-def test_promote_viewer_without_sources(viewers_enabled, livekit_participants):
-    """No viewer is promoted in a room where nobody can publish."""
+@pytest.mark.parametrize("sources", [[], ["microphone"]])
+def test_promote_viewer_locked_room(viewers_enabled, livekit_participants, sources):
+    """In a room that restricts what its participants publish, a promoted viewer
+    becomes a speaker: they were let in to speak, as a host would make them."""
+    user = UserFactory()
+    room = RoomFactory(configuration={"can_publish_sources": sources})
+    join(livekit_participants, room, str(user.sub), viewer=False, authenticated=True)
+    join(livekit_participants, room, "viewer", viewer=True)
+
+    response = post(logged_in(user), room, "promote-viewer", "viewer")
+
+    assert response.status_code == 200
+    request = last_update(livekit_participants)
+    assert dict(request.attributes) == {
+        "viewer": "false",
+        "is_speaker": "true",
+        "handRaisedAt": "",
+    }
+    assert request.permission.can_publish is True
+    assert set(request.permission.can_publish_sources) == {1, 2, 3, 4}
+
+
+def test_promote_viewer_administrator_locked_room(
+    viewers_enabled, livekit_participants
+):
+    """An administrator who was a viewer gets the sources of their role, which
+    the room does not restrict: no speaker exemption is needed."""
+    user = UserFactory()
+    room = RoomFactory(configuration={"can_publish_sources": ["microphone"]})
+    join(livekit_participants, room, str(user.sub), viewer=False, authenticated=True)
+    join(
+        livekit_participants,
+        room,
+        "admin",
+        viewer=True,
+        attributes={"room_role": "administrator"},
+    )
+
+    response = post(logged_in(user), room, "promote-viewer", "admin")
+
+    assert response.status_code == 200
+    request = last_update(livekit_participants)
+    assert dict(request.attributes) == {"viewer": "false", "handRaisedAt": ""}
+    assert set(request.permission.can_publish_sources) == {1, 2, 3, 4}
+
+
+def test_promote_viewer_without_sources(
+    viewers_enabled, livekit_participants, settings
+):
+    """No viewer is promoted when nobody, speakers included, can publish."""
+    settings.LIVEKIT_DEFAULT_SOURCES = []
     user = UserFactory()
     room = RoomFactory(configuration={"can_publish_sources": []})
     join(livekit_participants, room, str(user.sub), viewer=False, authenticated=True)
@@ -227,7 +276,7 @@ def test_demote_self(viewers_enabled, livekit_participants):
     request = last_update(livekit_participants)
     assert request.permission.can_publish is False
     assert request.permission.can_subscribe is True
-    assert dict(request.attributes) == {"viewer": "true"}
+    assert dict(request.attributes) == {"viewer": "true", "is_speaker": ""}
 
 
 def test_demote_other_by_anonymous(viewers_enabled, livekit_participants):

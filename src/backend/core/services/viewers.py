@@ -3,6 +3,7 @@
 # pylint: disable=no-name-in-module
 
 import logging
+from typing import Optional
 
 from livekit.protocol.models import ParticipantInfo
 
@@ -12,7 +13,7 @@ from .participants_management import (
     ParticipantsManagement,
     ParticipantsManagementException,
 )
-from .seats import SeatService, is_publisher, livekit_permission, seat_info
+from .seats import SeatService, is_publisher, role_update, seat_info
 
 logger = logging.getLogger(__name__)
 
@@ -74,8 +75,10 @@ class ViewersService:
         self.seats = SeatService()
         self.participants = ParticipantsManagement()
 
-    def _set_role(self, room, identity: str, viewer: bool) -> None:
-        attributes = {"viewer": "true" if viewer else "false"}
+    def _set_role(
+        self, room, identity: str, viewer: bool, role: Optional[str] = None
+    ) -> None:
+        attributes, permission = role_update(room, viewer=viewer, role=role)
         if not viewer:
             # Their hand was raised to speak: they now can.
             attributes["handRaisedAt"] = ""
@@ -84,7 +87,7 @@ class ViewersService:
             room_name=str(room.pk),
             identity=identity,
             attributes=attributes,
-            permission=livekit_permission(room, viewer=viewer),
+            permission=permission,
         )
 
     def promote(self, room, identity: str) -> None:
@@ -93,12 +96,13 @@ class ViewersService:
 
         if participant.kind == ParticipantInfo.Kind.SIP or is_publisher(participant):
             raise NotAViewerError("Only a viewer can be promoted.")
-        if not livekit_permission(room, viewer=False)["can_publish"]:
+        role = participant.attributes.get("room_role")
+        if not role_update(room, viewer=False, role=role)[1]["can_publish"]:
             raise NoSourceAllowedError("Participants cannot publish in this room.")
 
         self.seats.activate(room.pk, identity, seat_info(participant), force=True)
         try:
-            self._set_role(room, identity, viewer=False)
+            self._set_role(room, identity, viewer=False, role=role)
         except ParticipantsManagementException:
             self.seats.remove(room.pk, identity)
             raise
@@ -152,7 +156,9 @@ class ViewersService:
 
         try:
             self._set_role(room, target, viewer=True)
-            self._set_role(room, identity, viewer=False)
+            self._set_role(
+                room, identity, viewer=False, role=caller.attributes.get("room_role")
+            )
         except ParticipantsManagementException:
             self.seats.remove(room.pk, identity)
             self.seats.activate(room.pk, target, target_info or {}, force=True)
