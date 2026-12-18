@@ -23,7 +23,6 @@ export interface ApiRequestEntry {
   livekit?: ApiLiveKit
 }
 
-
 export const requestEntry = async ({
   roomId,
   username = '',
