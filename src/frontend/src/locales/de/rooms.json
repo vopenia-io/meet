@@ -927,7 +927,9 @@
     "section": {
       "heading": "Zuschauer",
       "search": "Zuschauer suchen",
-      "empty": "Kein Zuschauer gefunden"
+      "empty": "Kein Zuschauer gefunden",
+      "unlisted_one": "{{count}} Zuschauer steht nicht in der Liste: Nur wer sich meldet, erscheint dort.",
+      "unlisted_other": "{{count}} Zuschauer stehen nicht in der Liste: Nur wer sich meldet, erscheint dort."
     },
     "takeSeat": {
       "banner": "Kein angemeldeter Teilnehmer kann Zuschauern das Wort erteilen. Sie sind angemeldet: Sie können einen Platz einnehmen.",
@@ -940,6 +942,8 @@
       "spokeRecently": "Hat vor weniger als einer Minute gesprochen",
       "cancel": "Abbrechen",
       "confirm": "Platz übernehmen"
-    }
+    },
+    "audience_one": "{{count}} Person in der Besprechung",
+    "audience_other": "{{count}} Personen in der Besprechung"
   }
 }

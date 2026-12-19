@@ -1,8 +1,19 @@
 import { useTranslation } from 'react-i18next'
 import { css } from '@/styled-system/css'
+import { useAudienceCount } from '@/features/viewers/hooks/useAudienceCount'
 import { useIsViewer } from '../hooks/useIsViewer'
 
-/** Tells viewers why they have no microphone, camera or screen sharing. */
+/** The size of the audience the viewer is part of. */
+const Audience = () => {
+  const { t } = useTranslation('rooms', { keyPrefix: 'viewers' })
+  const { total } = useAudienceCount()
+  return <> · {t('audience', { count: total })}</>
+}
+
+/**
+ * Tells viewers why they have no microphone, camera or screen sharing, and
+ * how many people are in the room with them.
+ */
 export const ViewerBadge = () => {
   const { t } = useTranslation('rooms', { keyPrefix: 'viewers' })
   const isViewer = useIsViewer()
@@ -22,6 +33,7 @@ export const ViewerBadge = () => {
       })}
     >
       {t('badge')}
+      <Audience />
     </span>
   )
 }

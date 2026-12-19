@@ -10,7 +10,7 @@ import {
 import type { Participant } from 'livekit-client'
 import { css } from '@/styled-system/css'
 import { HStack } from '@/styled-system/jsx'
-import { Input } from '@/primitives'
+import { Input, Text } from '@/primitives'
 import { Avatar } from '@/components/Avatar'
 import { getParticipantColor } from '@/features/rooms/utils/getParticipantColor'
 import { ParticipantName } from '@/features/participants/components/ParticipantName'
@@ -26,8 +26,18 @@ const getName = (participant: Participant) =>
 /**
  * Viewers of the room. There can be hundreds of them: they are searchable,
  * and only the rows on screen are rendered.
+ *
+ * `count` is the server's: with Ilimo's announced roster, a viewer is listed
+ * to the others only once their hand is raised. The heading counts them all,
+ * and a line says how many are not listed.
  */
-export const ViewersSection = ({ viewers }: { viewers: Participant[] }) => {
+export const ViewersSection = ({
+  viewers,
+  count,
+}: {
+  viewers: Participant[]
+  count: number
+}) => {
   const { t } = useTranslation('rooms', { keyPrefix: 'viewers.section' })
   const [search, setSearch] = useState('')
 
@@ -42,7 +52,7 @@ export const ViewersSection = ({ viewers }: { viewers: Participant[] }) => {
   return (
     <ParticipantsCollapsibleSection
       heading={t('heading')}
-      count={viewers.length}
+      count={Math.max(count, viewers.length)}
     >
       <SearchField
         aria-label={t('search')}
@@ -84,6 +94,11 @@ export const ViewersSection = ({ viewers }: { viewers: Participant[] }) => {
           )}
         </ListBox>
       </Virtualizer>
+      {count > viewers.length && (
+        <Text variant="smNote" className={css({ paddingY: '0.5rem' })}>
+          {t('unlisted', { count: count - viewers.length })}
+        </Text>
+      )}
     </ParticipantsCollapsibleSection>
   )
 }

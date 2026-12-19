@@ -922,7 +922,9 @@
     "section": {
       "heading": "Espectadores",
       "search": "Buscar un espectador",
-      "empty": "Ningún espectador encontrado"
+      "empty": "Ningún espectador encontrado",
+      "unlisted_one": "{{count}} espectador no aparece en la lista: solo aparecen quienes levantan la mano.",
+      "unlisted_other": "{{count}} espectadores no aparecen en la lista: solo aparecen quienes levantan la mano."
     },
     "takeSeat": {
       "banner": "Ningún participante conectado puede dar la palabra a los espectadores. Usted está conectado: puede ocupar una plaza.",
@@ -935,6 +937,8 @@
       "spokeRecently": "Habló hace menos de un minuto",
       "cancel": "Cancelar",
       "confirm": "Ocupar su plaza"
-    }
+    },
+    "audience_one": "{{count}} persona en la reunión",
+    "audience_other": "{{count}} personas en la reunión"
   }
 }

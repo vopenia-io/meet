@@ -927,7 +927,9 @@
     "section": {
       "heading": "Viewers",
       "search": "Search a viewer",
-      "empty": "No viewer found"
+      "empty": "No viewer found",
+      "unlisted_one": "{{count}} viewer is not in the list: only those who raise their hand appear.",
+      "unlisted_other": "{{count}} viewers are not in the list: only those who raise their hand appear."
     },
     "takeSeat": {
       "banner": "No signed-in participant can let viewers speak. You are signed in: you can take a seat.",
@@ -940,6 +942,8 @@
       "spokeRecently": "Spoke less than a minute ago",
       "cancel": "Cancel",
       "confirm": "Take their seat"
-    }
+    },
+    "audience_one": "{{count}} person in the meeting",
+    "audience_other": "{{count}} people in the meeting"
   }
 }

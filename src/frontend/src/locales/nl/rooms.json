@@ -927,7 +927,9 @@
     "section": {
       "heading": "Toeschouwers",
       "search": "Een toeschouwer zoeken",
-      "empty": "Geen toeschouwer gevonden"
+      "empty": "Geen toeschouwer gevonden",
+      "unlisted_one": "{{count}} toeschouwer staat niet in de lijst: alleen wie de hand opsteekt, verschijnt erin.",
+      "unlisted_other": "{{count}} toeschouwers staan niet in de lijst: alleen wie de hand opsteekt, verschijnt erin."
     },
     "takeSeat": {
       "banner": "Geen aangemelde deelnemer kan toeschouwers het woord geven. U bent aangemeld: u kunt een plaats innemen.",
@@ -940,6 +942,8 @@
       "spokeRecently": "Sprak minder dan een minuut geleden",
       "cancel": "Annuleren",
       "confirm": "Zijn plaats innemen"
-    }
+    },
+    "audience_one": "{{count}} persoon in de vergadering",
+    "audience_other": "{{count}} personen in de vergadering"
   }
 }

@@ -14,6 +14,7 @@ import { WaitingParticipantsSection } from './WaitingParticipantsSection'
 import { RaisedHandRow } from './RaisedHandRow'
 import { useRoomHasViewers } from '@/features/viewers/hooks/useRoomHasViewers'
 import { ViewersSection } from '@/features/viewers/components/ViewersSection'
+import { useAudienceCount } from '@/features/viewers/hooks/useAudienceCount'
 import { getParticipantIsViewer } from '@/features/rooms/utils/getParticipantIsViewer'
 
 const JoinedParticipantsSections = () => {
@@ -45,6 +46,7 @@ const JoinedParticipantsSections = () => {
 
   // In a room with viewers, they get their own section.
   const hasViewers = useRoomHasViewers()
+  const audience = useAudienceCount()
   const viewers = hasViewers
     ? allParticipants.filter(getParticipantIsViewer)
     : []
@@ -88,7 +90,9 @@ const JoinedParticipantsSections = () => {
           <ParticipantRow key={p.identity} participant={p} />
         ))}
       </ParticipantsCollapsibleSection>
-      {viewers.length > 0 && <ViewersSection viewers={viewers} />}
+      {hasViewers && (viewers.length > 0 || audience.viewers > 0) && (
+        <ViewersSection viewers={viewers} count={audience.viewers} />
+      )}
     </>
   )
 }
