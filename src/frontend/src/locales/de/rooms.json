@@ -944,6 +944,7 @@
       "confirm": "Platz übernehmen"
     },
     "audience_one": "{{count}} Person in der Besprechung",
-    "audience_other": "{{count}} Personen in der Besprechung"
+    "audience_other": "{{count}} Personen in der Besprechung",
+    "queuePosition": "gemeldet, Nr. {{position}} in der Warteschlange"
   }
 }

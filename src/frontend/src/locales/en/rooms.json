@@ -944,6 +944,7 @@
       "confirm": "Take their seat"
     },
     "audience_one": "{{count}} person in the meeting",
-    "audience_other": "{{count}} people in the meeting"
+    "audience_other": "{{count}} people in the meeting",
+    "queuePosition": "hand raised, #{{position}} in the queue"
   }
 }

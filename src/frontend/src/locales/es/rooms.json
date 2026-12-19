@@ -939,6 +939,7 @@
       "confirm": "Ocupar su plaza"
     },
     "audience_one": "{{count}} persona en la reunión",
-    "audience_other": "{{count}} personas en la reunión"
+    "audience_other": "{{count}} personas en la reunión",
+    "queuePosition": "mano levantada, n.º {{position}} en la cola"
   }
 }

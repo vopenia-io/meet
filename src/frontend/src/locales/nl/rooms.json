@@ -944,6 +944,7 @@
       "confirm": "Zijn plaats innemen"
     },
     "audience_one": "{{count}} persoon in de vergadering",
-    "audience_other": "{{count}} personen in de vergadering"
+    "audience_other": "{{count}} personen in de vergadering",
+    "queuePosition": "hand opgestoken, nr. {{position}} in de wachtrij"
   }
 }

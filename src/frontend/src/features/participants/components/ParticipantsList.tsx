@@ -16,6 +16,12 @@ import { useRoomHasViewers } from '@/features/viewers/hooks/useRoomHasViewers'
 import { ViewersSection } from '@/features/viewers/components/ViewersSection'
 import { useAudienceCount } from '@/features/viewers/hooks/useAudienceCount'
 import { getParticipantIsViewer } from '@/features/rooms/utils/getParticipantIsViewer'
+import { getRaisedHandsQueue } from '../utils/raisedHands'
+import { VirtualRows } from './VirtualRows'
+
+const RAISED_HAND_ROW_HEIGHT = 44
+// Past this many raised hands, the list scrolls on its own.
+const MAX_VISIBLE_RAISED_HANDS = 8
 
 const JoinedParticipantsSections = () => {
   const room = useRoomContext()
@@ -55,16 +61,8 @@ const JoinedParticipantsSections = () => {
     : allParticipants
   const remoteSpeakers = speakers.filter((p) => !p.isLocal)
 
-  const participantsWithRaisedHands = allParticipants
-    .filter((p) => !!p.attributes.handRaisedAt)
-    .sort((a, b) => {
-      const raisedAtA = Date.parse(a.attributes.handRaisedAt!)
-      const raisedAtB = Date.parse(b.attributes.handRaisedAt!)
-      return (
-        (Number.isNaN(raisedAtA) ? Infinity : raisedAtA) -
-        (Number.isNaN(raisedAtB) ? Infinity : raisedAtB)
-      )
-    })
+  // First come, first served: with viewers, there can be hundreds.
+  const participantsWithRaisedHands = getRaisedHandsQueue(allParticipants)
 
   return (
     <>
@@ -76,9 +74,13 @@ const JoinedParticipantsSections = () => {
             <LowerAllHandsButton participants={participantsWithRaisedHands} />
           }
         >
-          {participantsWithRaisedHands.map((p) => (
-            <RaisedHandRow key={p.identity} participant={p} />
-          ))}
+          <VirtualRows
+            items={participantsWithRaisedHands}
+            rowHeight={RAISED_HAND_ROW_HEIGHT}
+            maxVisibleRows={MAX_VISIBLE_RAISED_HANDS}
+            getKey={(p) => p.identity}
+            renderRow={(p) => <RaisedHandRow participant={p} />}
+          />
         </ParticipantsCollapsibleSection>
       )}
       <ParticipantsCollapsibleSection

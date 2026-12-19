@@ -944,6 +944,7 @@
       "confirm": "Prendre sa place"
     },
     "audience_one": "{{count}} personne dans la réunion",
-    "audience_other": "{{count}} personnes dans la réunion"
+    "audience_other": "{{count}} personnes dans la réunion",
+    "queuePosition": "main levée, n° {{position}} dans la file"
   }
 }
