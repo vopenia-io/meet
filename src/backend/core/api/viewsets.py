@@ -19,8 +19,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
-from django_filters import rest_framework as django_filters
 from asgiref.sync import async_to_sync
+from django_filters import rest_framework as django_filters
 from rest_framework import (
     decorators,
     filters,

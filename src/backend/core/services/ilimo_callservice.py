@@ -113,7 +113,9 @@ async def move_participant(room_name: str, identity: str, region: str = "") -> d
     url = configuration["url"].rstrip("/") + MOVE_PARTICIPANT_PATH
 
     try:
-        async with aiohttp.ClientSession(connector=connector, timeout=timeout) as session:
+        async with aiohttp.ClientSession(
+            connector=connector, timeout=timeout
+        ) as session:
             async with session.post(
                 url,
                 data=encode_move_request(room_name, identity, region),

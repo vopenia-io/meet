@@ -163,7 +163,8 @@ def to_end_reason(details):
     return details.removeprefix(EGRESS_END_REASON_PREFIX).strip() or None
 
 
-class LiveKitEventsService:
+# One attribute per service the webhooks dispatch to; the seats service makes it eight.
+class LiveKitEventsService:  # pylint: disable=too-many-instance-attributes
     """Service for processing and handling LiveKit webhook events and notifications."""
 
     def __init__(self):

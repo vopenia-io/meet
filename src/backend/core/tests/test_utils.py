@@ -521,6 +521,8 @@ def test_normalize_email():
     assert normalize_email("Élise@Example.com") == "Élise@example.com"
     assert normalize_email("") == ""
     assert normalize_email(None) == ""
+
+
 def test_generate_token_without_viewers():
     """Rooms without viewers keep their tokens unchanged."""
     claims = decode_token(generate_token(room="my-room", user=AnonymousUser()))

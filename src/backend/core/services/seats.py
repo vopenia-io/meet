@@ -323,7 +323,9 @@ def role_update(room, viewer: bool, role: Optional[str] = None) -> tuple[dict, d
     ):
         speaker = True
         attributes["is_speaker"] = "true"
-    return attributes, livekit_permission(room, viewer=viewer, role=role, speaker=speaker)
+    return attributes, livekit_permission(
+        room, viewer=viewer, role=role, speaker=speaker
+    )
 
 
 class SeatService:
