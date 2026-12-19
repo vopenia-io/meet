@@ -151,7 +151,8 @@ def update_participant(room, identity, **payload):
 def test_api_rooms_viewers_update_cannot_promote_viewer(
     viewers_enabled, mock_livekit_client
 ):
-    """Granting publish rights to the room keeps viewers as viewers."""
+    """Granting publish rights to the room keeps viewers as viewers, and
+    without a seat: Ilimo's announced roster keeps them unlisted."""
     room = RoomFactory()
     identity = str(uuid4())
 
@@ -159,7 +160,7 @@ def test_api_rooms_viewers_update_cannot_promote_viewer(
         room,
         identity,
         permission={"can_publish": True, "can_publish_sources": ["camera"]},
-        attributes={"viewer": "false", "handRaisedAt": ""},
+        attributes={"viewer": "false", "seat": "true", "handRaisedAt": ""},
     )
 
     assert response.status_code == 200
@@ -167,11 +168,11 @@ def test_api_rooms_viewers_update_cannot_promote_viewer(
     assert request.permission.can_publish is False
     assert not request.permission.can_publish_sources
     assert request.permission.can_subscribe is True
-    assert request.attributes == {"viewer": "true", "handRaisedAt": ""}
+    assert request.attributes == {"viewer": "true", "seat": "", "handRaisedAt": ""}
 
 
 def test_api_rooms_viewers_update_seat_holder(viewers_enabled, mock_livekit_client):
-    """Seat holders get the permission asked for."""
+    """Seat holders get the permission asked for, and keep their seat."""
     room = RoomFactory()
     identity = str(uuid4())
     SeatService().activate(room.id, identity, {"sid": "PA_x"}, force=True)
@@ -180,13 +181,13 @@ def test_api_rooms_viewers_update_seat_holder(viewers_enabled, mock_livekit_clie
         room,
         identity,
         permission={"can_publish": True, "can_publish_sources": ["camera"]},
-        attributes={"viewer": "true"},
+        attributes={"viewer": "true", "seat": ""},
     )
 
     assert response.status_code == 200
     (request,), _ = mock_livekit_client.room.update_participant.call_args
     assert request.permission.can_publish is True
-    assert request.attributes == {"viewer": "false"}
+    assert request.attributes == {"viewer": "false", "seat": "true"}
 
 
 @mock.patch(

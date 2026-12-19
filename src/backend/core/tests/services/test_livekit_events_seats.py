@@ -115,7 +115,7 @@ def test_joined_without_seat_beyond_threshold_becomes_viewer(
     mock_update.assert_called_once_with(
         room_name=str(room.id),
         identity="late",
-        attributes={"viewer": "true", "is_speaker": ""},
+        attributes={"viewer": "true", "seat": "", "is_speaker": ""},
         permission={
             "can_subscribe": True,
             "can_publish": False,
@@ -179,7 +179,7 @@ def test_joined_with_viewer_token_while_holding_seat(mock_update, service, seats
     mock_update.assert_called_once_with(
         room_name=str(room.id),
         identity="someone",
-        attributes={"viewer": "false"},
+        attributes={"viewer": "false", "seat": "true"},
         permission={
             "can_subscribe": True,
             "can_publish": True,
@@ -210,7 +210,7 @@ def test_joined_with_viewer_token_while_holding_seat_locked_room(
     mock_update.assert_called_once_with(
         room_name=str(room.id),
         identity="someone",
-        attributes={"viewer": "false", "is_speaker": "true"},
+        attributes={"viewer": "false", "seat": "true", "is_speaker": "true"},
         permission={
             "can_subscribe": True,
             "can_publish": True,

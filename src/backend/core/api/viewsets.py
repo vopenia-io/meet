@@ -1086,7 +1086,11 @@ class RoomViewSet(  # pylint: disable=too-many-public-methods
             # Only the seats decide who is a viewer, whatever the request says.
             is_viewer = not SeatService().has_seat(room.pk, identity)
             if attributes is not None:
-                attributes = {**attributes, "viewer": "true" if is_viewer else "false"}
+                attributes = {
+                    **attributes,
+                    "viewer": "true" if is_viewer else "false",
+                    "seat": utils.seat_attribute(is_viewer),
+                }
             if permission is not None and is_viewer:
                 permission = livekit_permission(room, viewer=True)
 

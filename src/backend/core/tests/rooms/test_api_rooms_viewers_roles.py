@@ -117,7 +117,11 @@ def test_promote_viewer(viewers_enabled, livekit_participants):
     assert request.permission.can_publish is True
     assert request.permission.can_subscribe is True
     assert request.permission.can_publish_data is True
-    assert dict(request.attributes) == {"viewer": "false", "handRaisedAt": ""}
+    assert dict(request.attributes) == {
+        "viewer": "false",
+        "seat": "true",
+        "handRaisedAt": "",
+    }
 
 
 def test_promote_viewer_by_viewer(viewers_enabled, livekit_participants):
@@ -180,6 +184,7 @@ def test_promote_viewer_locked_room(viewers_enabled, livekit_participants, sourc
     request = last_update(livekit_participants)
     assert dict(request.attributes) == {
         "viewer": "false",
+        "seat": "true",
         "is_speaker": "true",
         "handRaisedAt": "",
     }
@@ -207,7 +212,11 @@ def test_promote_viewer_administrator_locked_room(
 
     assert response.status_code == 200
     request = last_update(livekit_participants)
-    assert dict(request.attributes) == {"viewer": "false", "handRaisedAt": ""}
+    assert dict(request.attributes) == {
+        "viewer": "false",
+        "seat": "true",
+        "handRaisedAt": "",
+    }
     assert set(request.permission.can_publish_sources) == {1, 2, 3, 4}
 
 
@@ -276,7 +285,11 @@ def test_demote_self(viewers_enabled, livekit_participants):
     request = last_update(livekit_participants)
     assert request.permission.can_publish is False
     assert request.permission.can_subscribe is True
-    assert dict(request.attributes) == {"viewer": "true", "is_speaker": ""}
+    assert dict(request.attributes) == {
+        "viewer": "true",
+        "seat": "",
+        "is_speaker": "",
+    }
 
 
 def test_demote_other_by_anonymous(viewers_enabled, livekit_participants):

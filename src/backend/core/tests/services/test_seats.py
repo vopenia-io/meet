@@ -23,6 +23,7 @@ from core.services.seats import (
     SeatService,
     get_threshold,
     is_viewers_enabled,
+    role_update,
 )
 
 pytestmark = pytest.mark.django_db
@@ -394,3 +395,13 @@ def test_seats_take_seat_invalid_target(seats, room_id, info):
 def test_seats_take_seat_target_without_seat(seats, room_id):
     """Only a seat that exists can be taken."""
     assert seats.take_seat(room_id, "viewer", "nobody", {"auth": True}) == -2
+
+
+@pytest.mark.parametrize("viewer,seat", [(True, ""), (False, "true")])
+def test_seats_role_update_seat_attribute(viewer, seat):
+    """The seat attribute follows the role: Ilimo's announced roster lists seat
+    holders to everyone, before they publish, and only counts viewers."""
+    attributes, _ = role_update(RoomFactory(), viewer=viewer)
+
+    assert attributes["seat"] == seat
+    assert attributes["viewer"] == ("true" if viewer else "false")

@@ -524,10 +524,11 @@ def test_normalize_email():
 
 
 def test_generate_token_without_viewers():
-    """Rooms without viewers keep their tokens unchanged."""
+    """Rooms without viewers have no viewer flag: everyone holds a seat."""
     claims = decode_token(generate_token(room="my-room", user=AnonymousUser()))
 
     assert "viewer" not in claims["attributes"]
+    assert claims["attributes"]["seat"] == "true"
     assert claims["video"]["canPublish"] is True
 
 
@@ -538,6 +539,7 @@ def test_generate_token_participant():
     )
 
     assert claims["attributes"]["viewer"] == "false"
+    assert claims["attributes"]["seat"] == "true"
     assert claims["video"]["canPublish"] is True
 
 
@@ -548,6 +550,8 @@ def test_generate_token_viewer():
     )
 
     assert claims["attributes"]["viewer"] == "true"
+    # Empty: Ilimo's announced roster does not list a viewer to the others.
+    assert claims["attributes"].get("seat", "") == ""
     assert claims["video"].get("canPublish", False) is False
     assert not claims["video"].get("canPublishSources")
     assert claims["video"]["canSubscribe"] is True

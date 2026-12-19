@@ -314,7 +314,10 @@ def role_update(room, viewer: bool, role: Optional[str] = None) -> tuple[dict, d
     becomes a speaker, as a host would make them (is_speaker): they were let
     in to speak. Going back to viewers ends the exemption.
     """
-    attributes = {"viewer": "true" if viewer else "false"}
+    attributes = {
+        "viewer": "true" if viewer else "false",
+        "seat": utils.seat_attribute(viewer),
+    }
     speaker = False
     if viewer:
         attributes["is_speaker"] = ""

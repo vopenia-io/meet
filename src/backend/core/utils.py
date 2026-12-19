@@ -75,6 +75,17 @@ def get_publish_sources(
     return room_sources
 
 
+def seat_attribute(viewer: Optional[bool]) -> str:
+    """The `seat` attribute: non-empty for whoever holds a seat, empty for a viewer.
+
+    Ilimo's announced roster (roster.announce_attributes) lists a participant
+    to the others once this attribute is non-empty: people who can speak are
+    seen even before they publish, viewers are only counted. The `viewer`
+    attribute cannot serve, it is "false" rather than empty (ADR 0084).
+    """
+    return "" if viewer else "true"
+
+
 def generate_token(  # noqa: PLR0917
     room: str,
     user,
@@ -149,6 +160,7 @@ def generate_token(  # noqa: PLR0917
     }
     if viewer is not None:
         attributes["viewer"] = "true" if viewer else "false"
+    attributes["seat"] = seat_attribute(viewer)
 
     token = (
         AccessToken(
