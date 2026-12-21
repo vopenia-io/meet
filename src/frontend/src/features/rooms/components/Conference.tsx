@@ -197,12 +197,6 @@ export const Conference = ({
     return {
       adaptiveStream: true,
       dynacast: true,
-      // @ilimo/client only, ignored by livekit-server: once in conference,
-      // signaling leaves the WebSocket for Ilimo's _signal data channel, where
-      // the client counts 2 s without a message as a lost connection instead
-      // of the WebSocket's ping timeout (15 s seen on a network change).
-      // Needs a single peer connection, the client's default.
-      signalOverDataChannel: true,
       publishDefaults: {
         videoCodec: apiConfig?.livekit.default_video_codec ?? 'vp9',
         // Screen shares go out as a single full-resolution encoding: with a half
