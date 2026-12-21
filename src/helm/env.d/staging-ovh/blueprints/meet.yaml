@@ -38,12 +38,12 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
       client_type: confidential
-      # Sans grant_types, authentik 2026.8.5 laisse la liste VIDE et refuse tout flux :
-      # "Invalid grant_type for provider" (grant_type authorization_code) suivi de "The request is
-      # otherwise malformed", et la connexion a Meet echoue alors que le provider, le client_id et
-      # les redirect_uris sont justes. Constate le 08/11/2026 20:30Z au premier essai de connexion
-      # reel -- rien avant ne pouvait le reveler. authorization_code est le flux de
-      # mozilla-django-oidc ; refresh_token lui permet de renouveler sans renvoyer l'utilisateur.
+      # Without grant_types, authentik 2026.8.5 leaves the list EMPTY and refuses every flow:
+      # "Invalid grant_type for provider" (grant_type authorization_code) followed by "The request
+      # is otherwise malformed", and signing in to Meet fails although the provider, the client_id
+      # and the redirect_uris are right. Seen on 08/11/2026 20:30Z at the first real sign-in --
+      # nothing before could reveal it. authorization_code is mozilla-django-oidc's flow;
+      # refresh_token lets it renew without sending the user back.
       grant_types:
         - authorization_code
         - refresh_token

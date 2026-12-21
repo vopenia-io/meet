@@ -1,22 +1,22 @@
 # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
-# Les comptes de dev de l'environnement dev (P0-120, staging-ovh), demandes par bsenard le
-# 08/11/2026. Rejoues par le worker a chaque demarrage : ils reviennent meme sur une base
-# Authentik vierge, sans dependre d'un dump. C'est le point de la demande -- "automatiquement
-# reinjectes quand on remonte l'env".
+# The dev accounts of the dev environment (P0-120, staging-ovh), asked for by bsenard on
+# 08/11/2026. Replayed by the worker at every start: they come back even on a blank Authentik
+# database, without depending on a dump. That is the point of the request: "automatically
+# reinjected when the env is brought back up".
 #
-# AUCUN MOT DE PASSE ICI, et ce n'est pas un oubli : le serializer UserRequest d'Authentik
-# n'expose pas de champ password (verifie sur /api/v3/schema/ le 08/11/2026). Le mot de passe se
-# pose par /core/users/{id}/set_password/, donc par dev-users-password.sh, qui lit
-# secrets/dev-users-password. Ce fichier-ci est versionne ; le mot de passe ne l'est jamais.
+# NO PASSWORD HERE, and that is not an oversight: Authentik's UserRequest serializer exposes no
+# password field (checked on /api/v3/schema/ on 08/11/2026). The password is set through
+# /core/users/{id}/set_password/, so by dev-users-password.sh, which reads
+# secrets/dev-users-password. This file is versioned; the password never is.
 #
-# Ces comptes sont volontairement generiques et partagent un mot de passe simple (decision de
-# bsenard, 08/11/2026), sur un domaine PUBLIC avec un certificat valide : ils sont donc
-# devinables depuis Internet. Ils n'ont aucun droit d'administration, et le groupe dev-users
-# permet de les desactiver ou de les retirer d'un seul geste. A retirer avant toute donnee reelle.
+# These accounts are deliberately generic and share a simple password (decision of bsenard,
+# 08/11/2026), on a PUBLIC domain with a valid certificate: they can therefore be guessed from
+# the Internet. They have no administration right, and the dev-users group lets them be
+# deactivated or removed in one move. To be removed before any real data.
 #
-# Leurs adresses ne sont pas versionnees : __DEV_USER_EMAIL_DOMAIN__ est remplace au rendu par
-# DEV_USER_EMAIL_DOMAIN (values.authentik.yaml.gotmpl), et par example.invalid, domaine reserve,
-# quand la variable n'est pas donnee.
+# Their addresses are not versioned: __DEV_USER_EMAIL_DOMAIN__ is replaced at render time by
+# DEV_USER_EMAIL_DOMAIN (values.authentik.yaml.gotmpl), and by example.invalid, a reserved
+# domain, when the variable is not given.
 version: 1
 metadata:
   name: P0-120 dev users
@@ -24,7 +24,7 @@ metadata:
     blueprints.goauthentik.io/instantiate: "true"
 
 entries:
-  # Le groupe sert a les tenir ensemble : un seul geste pour tout desactiver ou supprimer.
+  # The group holds them together: one move to deactivate or delete them all.
   - model: authentik_core.group
     id: dev-users-group
     identifiers:
