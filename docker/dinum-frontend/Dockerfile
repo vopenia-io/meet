@@ -7,6 +7,8 @@ WORKDIR /home/frontend/
 
 COPY ./src/frontend/package.json ./package.json
 COPY ./src/frontend/package-lock.json ./package-lock.json
+# @ilimo/client, in place of livekit-client (package.json), is vendored until it is published
+COPY ./src/frontend/vendor ./vendor
 
 RUN npm ci
 

@@ -141,10 +141,18 @@ ingress:
   enabled: true
   host: {{ $meet }}
 
+# Django's admin closed to everyone (decision of bsenard, 20/12/2026): the route stays so that
+# /admin is not served by the frontend, and its middleware refuses every request (403). The
+# Octavia hands no client address on, so no allow-list can tell an administrator apart.
 ingressAdmin:
   <<: *traefikIngress
   enabled: true
   host: {{ $meet }}
+  annotations:
+    cert-manager.io/cluster-issuer: {{ $v.clusterIssuer }}
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: meet-admin-deny@kubernetescrd
 
 ingressWebhook:
   <<: *traefikIngress
@@ -189,6 +197,13 @@ ingressMediaFiles:
   enabled: false
 
 extraManifests:
+  - apiVersion: traefik.io/v1alpha1
+    kind: Middleware
+    metadata:
+      name: admin-deny
+    spec:
+      ipAllowList:
+        sourceRange: [127.0.0.1/32]
   - apiVersion: traefik.io/v1alpha1
     kind: Middleware
     metadata:
