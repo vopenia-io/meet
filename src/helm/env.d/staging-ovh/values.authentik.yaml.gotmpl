@@ -80,7 +80,7 @@ worker:
 blueprints:
   configMaps:
     - authentik-blueprint-meet
-    # ConfigMap separe : on peut retirer les comptes de dev sans toucher au blueprint de Meet.
+    # A separate ConfigMap: the dev accounts can be removed without touching Meet's blueprint.
     - authentik-blueprint-dev-users
 
 additionalObjects:
@@ -90,15 +90,15 @@ additionalObjects:
       name: authentik-blueprint-meet
     data:
       meet.yaml: |
-{{/* readFile resout depuis le repertoire du fichier de values, pas depuis la racine du
-     helmfile : le chemin complet donnait env.d/staging-ovh/env.d/staging-ovh/blueprints/...
-     Trouve au premier rendu de staging-ovh, le 08/11/2026 18:16Z -- readFile n est utilise
-     dans aucun autre environnement, ce code n avait donc jamais ete exerce. */}}
+{{/* readFile resolves from the values file's directory, not from the helmfile's root: the
+     full path gave env.d/staging-ovh/env.d/staging-ovh/blueprints/... Found at the first
+     render of staging-ovh, on 08/11/2026 18:16Z -- readFile is used in no other environment,
+     so this code had never been exercised. */}}
 {{ readFile "blueprints/meet.yaml" | indent 8 }}
 
-  # Les comptes de dev (bsenard, 08/11/2026) : rejoues a chaque demarrage du worker, donc
-  # presents meme sur une base Authentik vierge. Leur mot de passe n est PAS ici : le
-  # serializer d Authentik n expose pas ce champ, dev-users-password.sh s en charge.
+  # The dev accounts (bsenard, 08/11/2026): replayed at every start of the worker, so present
+  # even on a blank Authentik database. Their password is NOT here: Authentik's serializer
+  # does not expose that field, dev-users-password.sh takes care of it.
   - apiVersion: v1
     kind: ConfigMap
     metadata:
