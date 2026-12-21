@@ -8,6 +8,8 @@ WORKDIR /home/frontend/
 
 COPY --chown=node:node ./src/frontend/package.json ./package.json
 COPY --chown=node:node ./src/frontend/package-lock.json ./package-lock.json
+# @ilimo/client, in place of livekit-client (package.json), is vendored until it is published
+COPY --chown=node:node ./src/frontend/vendor ./vendor
 
 RUN npm ci
 
