@@ -8,17 +8,23 @@ import {
 } from './screenShareOptions'
 
 describe('screen share options', () => {
-  it('publishes three layers: 360p and 720p under the full screen', () => {
-    expect(SCREEN_SHARE_LAYERS.map((l) => l.height)).toEqual([360, 720])
-    expect(SCREEN_SHARE_LAYERS.map((l) => l.width)).toEqual([640, 1280])
+  it('publishes two layers: 540p under the full screen', () => {
+    expect(SCREEN_SHARE_LAYERS.map((l) => l.height)).toEqual([540])
+    expect(SCREEN_SHARE_LAYERS.map((l) => l.width)).toEqual([960])
   })
 
-  it('caps the layers at 0.3, 1.0 and 2.5 Mbit/s, smallest first', () => {
+  it('has no layer under 540p', () => {
+    for (const layer of SCREEN_SHARE_LAYERS) {
+      expect(layer.height).toBeGreaterThanOrEqual(540)
+    }
+  })
+
+  it('caps the layers at 1.4 and 2.5 Mbit/s, smallest first', () => {
     const rates = [
       ...SCREEN_SHARE_LAYERS.map((l) => l.encoding.maxBitrate),
       SCREEN_SHARE_ENCODING.maxBitrate,
     ]
-    expect(rates).toEqual([300_000, 1_000_000, 2_500_000])
+    expect(rates).toEqual([1_400_000, 2_500_000])
   })
 
   it('caps every layer at 15 frames per second', () => {

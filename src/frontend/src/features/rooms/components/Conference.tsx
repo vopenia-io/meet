@@ -203,7 +203,7 @@ export const Conference = ({
       dynacast: true,
       publishDefaults: {
         videoCodec: apiConfig?.livekit.default_video_codec ?? 'vp9',
-        // Screen shares go out in three layers (see screenShareOptions): the
+        // Screen shares go out in two layers (see screenShareOptions): the
         // SFU sends a large tile the full resolution and a small one less.
         screenShareEncoding: SCREEN_SHARE_ENCODING,
         screenShareSimulcastLayers: SCREEN_SHARE_LAYERS,
