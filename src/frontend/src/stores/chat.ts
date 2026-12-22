@@ -17,6 +17,11 @@ type State = {
   unreadMessages: number
   isSending: boolean
   rows: ChatRow[]
+  /**
+   * How many of the room's messages have been copied into rows. Rows also
+   * hold local notes, so their length cannot tell.
+   */
+  consumed: number
   names: Record<string, string>
   send?: ChatApi['send']
   textAreaValue: string
@@ -26,6 +31,7 @@ const initialState: State = {
   unreadMessages: 0,
   isSending: false,
   rows: [],
+  consumed: 0,
   names: {},
   send: undefined,
   textAreaValue: '',
@@ -53,6 +59,17 @@ export function appendRow(msg: ReceivedChatMessage) {
       prev.identity === identity &&
       msg.timestamp - prev.timestamp < GROUPING_WINDOW_MS,
   })
+}
+
+/**
+ * Copy into rows the room's messages not copied yet. The count of messages
+ * already copied is kept apart from rows, which local notes also fill.
+ */
+export function appendNewMessages(messages: ReceivedChatMessage[]) {
+  for (let i = chatStore.consumed; i < messages.length; i++) {
+    appendRow(messages[i])
+  }
+  chatStore.consumed = Math.max(chatStore.consumed, messages.length)
 }
 
 /**

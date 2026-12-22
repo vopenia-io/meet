@@ -3,7 +3,7 @@ import { ref } from 'valtio'
 import { useSidePanel } from '@/features/rooms/livekit/hooks/useSidePanel'
 import React, { useEffect, useMemo } from 'react'
 import { useChat, useRoomContext } from '@livekit/components-react'
-import { appendRow, chatStore, resetChatStore } from '@/stores/chat'
+import { appendNewMessages, chatStore, resetChatStore } from '@/stores/chat'
 import type { ChatMessage } from '@livekit/components-core'
 import { withoutBidiControls } from '../stripBidiControls'
 import {
@@ -45,9 +45,7 @@ export const ChatProvider = () => {
   }, [chatMessages, room])
 
   useEffect(() => {
-    for (let i = chatStore.rows.length; i < chatMessages.length; i++) {
-      appendRow(chatMessages[i])
-    }
+    appendNewMessages(chatMessages)
   }, [chatMessages])
 
   useEffect(() => {
