@@ -10,6 +10,10 @@ import { useTranslation } from 'react-i18next'
 import { Track } from 'livekit-client'
 import { useIsViewer } from '@/features/rooms/livekit/hooks/useIsViewer'
 import { openRequestToSpeak } from '@/stores/requestToSpeak'
+import {
+  SCREEN_SHARE_CAPTURE_OPTIONS,
+  SCREEN_SHARE_PUBLISH_OPTIONS,
+} from '@/features/rooms/livekit/utils/screenShareOptions'
 
 type PipOverflowItemsProps = {
   overflowControls: Set<CollapsibleControl>
@@ -26,7 +30,8 @@ export const PipOptionsMenuItems = ({
   const { buttonProps: screenShareProps, enabled: isScreenSharing } =
     useTrackToggle({
       source: Track.Source.ScreenShare,
-      captureOptions: { audio: true, selfBrowserSurface: 'include' },
+      captureOptions: SCREEN_SHARE_CAPTURE_OPTIONS,
+      publishOptions: SCREEN_SHARE_PUBLISH_OPTIONS,
     })
   const { toggle: toggleReactions } = useReactionsToolbar()
   const isViewer = useIsViewer()

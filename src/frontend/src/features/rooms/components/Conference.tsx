@@ -46,6 +46,10 @@ import { VOICE_AUDIO_CONSTRAINTS } from '@/features/rooms/livekit/utils/constant
 import { resolveAudioOutputDeviceId } from '@/features/rooms/utils/resolveAudioOutputDeviceId'
 import { ConnectionEndReason } from '@/features/rooms/utils/connectionEndReason'
 import { createLiveKitRoom } from '@/features/rooms/livekit/utils/reconnectPolicy'
+import {
+  SCREEN_SHARE_ENCODING,
+  SCREEN_SHARE_LAYERS,
+} from '@/features/rooms/livekit/utils/screenShareOptions'
 
 // Some clients (like DINUM) operate in bandwidth-constrained environments
 // These settings help ensure successful connections in poor network conditions
@@ -199,11 +203,10 @@ export const Conference = ({
       dynacast: true,
       publishDefaults: {
         videoCodec: apiConfig?.livekit.default_video_codec ?? 'vp9',
-        // Screen shares go out as a single full-resolution encoding: with a half
-        // layer the SFU can stay on it and small text becomes unreadable.
-        // Must be [] (not undefined) to skip livekit-client's default half layer;
-        // undocumented, re-check on livekit-client upgrades. Issue #1989
-        screenShareSimulcastLayers: [],
+        // Screen shares go out in three layers (see screenShareOptions): the
+        // SFU sends a large tile the full resolution and a small one less.
+        screenShareEncoding: SCREEN_SHARE_ENCODING,
+        screenShareSimulcastLayers: SCREEN_SHARE_LAYERS,
       },
       videoCaptureDefaults: {
         deviceId: userConfig.videoDeviceId ?? undefined,
